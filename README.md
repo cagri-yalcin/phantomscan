@@ -98,4 +98,4 @@ Third-party libraries: `requests`, `jinja2`, `pytest`. Full list in `pyproject.t
 
 ## License
 
-TBD.
+MIT – see `LICENSE`. Intended for use against your own local lab only.

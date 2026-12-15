@@ -7,6 +7,7 @@ name = "phantomscan"
 version = "0.1.0"
 description = "Scope-locked HTTP security configuration assessor for a local OWASP Juice Shop lab"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "requests>=2.31",
