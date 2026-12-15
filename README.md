@@ -20,7 +20,7 @@ Work in progress – project skeleton only.
 | Image ID | `sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd` |
 | Bind address | `127.0.0.1:3000` (loopback only) |
 | Host OS | Windows, Docker Desktop (WSL 2) |
-| Python | 3.14 |
+| Python | 3.13 (venv) |
 
 Run command:
 

@@ -2,7 +2,7 @@
 
 | Person | File / module | Contribution | Commit / PR |
 |---|---|---|---|
-| <your GitHub username> | whole project | Author | – |
+| cagri-yalcin | whole project | Author | – |
 
 ## AI assistance
 

@@ -1,0 +1,1 @@
+[scope] REFUSED: 'https://demo.owasp-juice.shop': host 'demo.owasp-juice.shop' not in allow-list
