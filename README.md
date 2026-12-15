@@ -74,7 +74,19 @@ python -m phantomscan --target http://127.0.0.1:3000
 Options: `--budget N`, `--timeout S`, `--out DIR` (default `out/`), `--no-report`.
 Reports are written to `out/report.json` and `out/report.html`.
 
-Exit codes: `0` scan completed, `2` target refused by scope control, `3` target unreachable.
+Exit codes: `0` scan completed, `1` integrity check failed, `2` target refused by scope control, `3` target unreachable.
+
+### Evidence integrity
+
+Every scan writes `out/SHA256SUMS` next to the reports. The `evidence/` folder is sealed the same way:
+
+```
+python -m phantomscan --seal evidence      # create evidence/SHA256SUMS
+python -m phantomscan --verify evidence    # detect modified, missing or added files
+```
+
+The manifest uses the standard `sha256sum` format, so reviewers can verify it without trusting this tool
+(`sha256sum -c SHA256SUMS` on Linux/macOS, `certutil -hashfile <file> SHA256` on Windows).
 
 ## Tests
 
