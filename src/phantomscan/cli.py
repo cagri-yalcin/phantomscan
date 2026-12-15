@@ -3,11 +3,14 @@
 
 import argparse
 import sys
+from pathlib import Path
 
 from phantomscan import __version__
-from phantomscan.findings import Status
+from phantomscan.findings import Status, utc_now
 from phantomscan.http_client import SafeClient
-from phantomscan.scanner import run_scan
+from phantomscan.report.builder import build_report
+from phantomscan.report.writers import write_html, write_json
+from phantomscan.scanner import ALL_CHECKS, run_scan
 from phantomscan.scope import OutOfScopeError, Scope
 
 DEFAULT_TARGET = "http://127.0.0.1:3000"
@@ -27,6 +30,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--target", default=DEFAULT_TARGET, help="Target base URL (local only)")
     parser.add_argument("--budget", type=int, default=50, help="Max HTTP requests (default 50)")
     parser.add_argument("--timeout", type=float, default=5.0, help="Per-request timeout in seconds")
+    parser.add_argument("--out", default="out", help="Output directory for report.json / report.html")
+    parser.add_argument("--no-report", action="store_true", help="Console output only")
     parser.add_argument("--version", action="version", version=f"phantomscan {__version__}")
     return parser
 
@@ -42,6 +47,7 @@ def main(argv: list[str] | None = None, client: SafeClient | None = None) -> int
 
     client = client or SafeClient(scope, budget=args.budget, timeout=args.timeout)
     print(f"phantomscan {__version__} - scope: {scope.origin} - budget: {client.budget}\n")
+    started = utc_now()
 
     # Reachability pre-check: if the target is down, say so instead of
     # producing a report full of INCONCLUSIVE results.
@@ -58,8 +64,22 @@ def main(argv: list[str] | None = None, client: SafeClient | None = None) -> int
             print(f"{ICONS[status]} {sev} {f.check_id:<12} {f.title}  <{f.url}>")
             print(f"                {f.evidence}")
 
-    s = findings.summary()
+    meta = {
+        "target": scope.origin,
+        "started": started,
+        "finished": utc_now(),
+        "requests_used": client.sent,
+        "budget": client.budget,
+        "timeout_s": client.timeout,
+    }
+    report = build_report(findings, ALL_CHECKS, meta)
+    s = report["summary"]
     print(f"\nSummary: {s['fail']} fail, {s['pass']} pass, {s['inconclusive']} inconclusive, "
-          f"{s['duplicates_dropped']} duplicates dropped")
+          f"{s['not_applicable']} not applicable, {s['duplicates_dropped']} duplicates dropped")
     print(f"[budget] {client.sent}/{client.budget} requests used")
+
+    if not args.no_report:
+        out = Path(args.out)
+        print(f"[report] {write_json(report, out / 'report.json')}")
+        print(f"[report] {write_html(report, out / 'report.html')}")
     return EXIT_OK

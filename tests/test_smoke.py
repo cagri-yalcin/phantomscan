@@ -22,11 +22,12 @@ def test_version_is_set():
     assert phantomscan.__version__ == "0.1.0"
 
 
-def test_cli_runs_full_scan(capsys):
+def test_cli_runs_full_scan_and_writes_reports(capsys, tmp_path):
     page = FakeResponse(200, {"Content-Type": "text/html"})
-    assert main([], client=fake_client(default=page)) == EXIT_OK
+    assert main(["--out", str(tmp_path)], client=fake_client(default=page)) == EXIT_OK
     out = capsys.readouterr().out
     assert "Summary:" in out and "PS-HDR-001" in out
+    assert (tmp_path / "report.json").exists() and (tmp_path / "report.html").exists()
 
 
 def test_cli_refuses_external_target(capsys):

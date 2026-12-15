@@ -9,7 +9,34 @@ produces evidence-backed findings in JSON and HTML.
 
 ## Status
 
-Work in progress – project skeleton only.
+R1 (scope control), R2 (analysis), R3 (finding model), R4 (tests) and R5 (JSON + HTML report) implemented.
+
+## Checks
+
+| ID | Check | Type |
+|---|---|---|
+| PS-HDR-001 | Content-Security-Policy present and not weakened | passive, HTML only |
+| PS-HDR-002 | Clickjacking protection (X-Frame-Options / frame-ancestors) | passive, HTML only |
+| PS-HDR-003 | X-Content-Type-Options: nosniff | passive |
+| PS-HDR-004 | Strict-Transport-Security (inconclusive on plain HTTP) | passive |
+| PS-HDR-005 | Referrer-Policy | passive, HTML only |
+| PS-HDR-006 | Permissions-Policy restricts camera / microphone / geolocation | passive, HTML only |
+| PS-CORS-001 | Wildcard `Access-Control-Allow-Origin` | passive |
+| PS-CORS-002 | Arbitrary Origin reflected (one GET with a `.invalid` Origin) | active, read-only |
+| PS-INFO-001 | Server / X-Powered-By technology and version disclosure | passive |
+| PS-CKE-001 | Cookie HttpOnly / SameSite / Secure (Secure only on HTTPS) | passive |
+| PS-ERR-001 | Stack trace in error response (one GET to a non-existent path) | active, read-only |
+| PS-SCOPE-001 | Redirect leaving the lab scope (recorded, never followed) | passive |
+
+Each result is **fail**, **pass**, **inconclusive** (could not be evaluated) or **not applicable**
+(no suitable response observed). A missing header is reported as a hardening gap, not as an
+exploitable vulnerability.
+
+## Safety defaults
+
+- Only `127.0.0.1` / `localhost` on the target port; every redirect hop is re-checked.
+- GET/HEAD only, 50-request budget, 5 s timeout, 100 ms delay between requests.
+- Evidence is redacted (JWTs, e-mails, cookie values, credentials) before it is stored.
 
 ## Test environment
 
@@ -43,6 +70,11 @@ pip install -e .[dev]
 ```
 python -m phantomscan --target http://127.0.0.1:3000
 ```
+
+Options: `--budget N`, `--timeout S`, `--out DIR` (default `out/`), `--no-report`.
+Reports are written to `out/report.json` and `out/report.html`.
+
+Exit codes: `0` scan completed, `2` target refused by scope control, `3` target unreachable.
 
 ## Tests
 

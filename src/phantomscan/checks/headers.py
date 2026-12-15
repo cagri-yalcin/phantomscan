@@ -28,15 +28,23 @@ from phantomscan.redact import header_evidence, redact_cookie
 OWASP_HEADERS = "https://owasp.org/www-project-secure-headers/"
 MDN = "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/"
 
-CSP = CheckInfo("PS-HDR-001", "Content-Security-Policy", [OWASP_HEADERS, MDN + "Content-Security-Policy"])
-FRAMING = CheckInfo("PS-HDR-002", "Clickjacking protection", [OWASP_HEADERS, MDN + "X-Frame-Options"])
+HTML_ONLY = "Only applies to HTML documents; no HTML response observed."
+
+CSP = CheckInfo("PS-HDR-001", "Content-Security-Policy", [OWASP_HEADERS, MDN + "Content-Security-Policy"],
+                not_applicable=HTML_ONLY)
+FRAMING = CheckInfo("PS-HDR-002", "Clickjacking protection", [OWASP_HEADERS, MDN + "X-Frame-Options"],
+                not_applicable=HTML_ONLY)
 NOSNIFF = CheckInfo("PS-HDR-003", "X-Content-Type-Options", [OWASP_HEADERS, MDN + "X-Content-Type-Options"])
 HSTS = CheckInfo("PS-HDR-004", "Strict-Transport-Security", [OWASP_HEADERS, MDN + "Strict-Transport-Security"])
-REFERRER = CheckInfo("PS-HDR-005", "Referrer-Policy", [OWASP_HEADERS, MDN + "Referrer-Policy"])
-PERMISSIONS = CheckInfo("PS-HDR-006", "Permissions-Policy", [OWASP_HEADERS, MDN + "Permissions-Policy"])
-CORS_WILDCARD = CheckInfo("PS-CORS-001", "CORS wildcard origin", [MDN + "Access-Control-Allow-Origin"])
+REFERRER = CheckInfo("PS-HDR-005", "Referrer-Policy", [OWASP_HEADERS, MDN + "Referrer-Policy"],
+                not_applicable=HTML_ONLY)
+PERMISSIONS = CheckInfo("PS-HDR-006", "Permissions-Policy", [OWASP_HEADERS, MDN + "Permissions-Policy"],
+                not_applicable=HTML_ONLY)
+CORS_WILDCARD = CheckInfo("PS-CORS-001", "CORS wildcard origin", [MDN + "Access-Control-Allow-Origin"],
+                          not_applicable="No Access-Control-Allow-Origin header on scanned responses.")
 VERSION_LEAK = CheckInfo("PS-INFO-001", "Technology/version disclosure in headers", [OWASP_HEADERS])
-COOKIES = CheckInfo("PS-CKE-001", "Cookie security attributes", [MDN + "Set-Cookie"])
+COOKIES = CheckInfo("PS-CKE-001", "Cookie security attributes", [MDN + "Set-Cookie"],
+                    not_applicable="No Set-Cookie header on scanned responses (cookies may be set by client-side script).")
 
 UNSAFE_CSP_TOKENS = ("'unsafe-inline'", "'unsafe-eval'", "*", "data:", "http:", "https:")
 WEAK_REFERRER = {"unsafe-url", "no-referrer-when-downgrade"}
@@ -162,13 +170,27 @@ def check_referrer(r: FetchResult) -> list:
                              rationale="Referrer information sent to other sites is limited.")]
 
 
+SENSITIVE_FEATURES = ("camera", "microphone", "geolocation")
+
+
 def check_permissions(r: FetchResult) -> list:
     if not is_html(r):
         return []
     value = r.headers.get("Permissions-Policy")
     if value:
-        return [PERMISSIONS.finding(Status.PASS, r.final_url, evidence=header_evidence("Permissions-Policy", value),
-                                    rationale="Powerful browser features are explicitly restricted.")]
+        declared = {part.split("=", 1)[0].strip().lower() for part in value.split(",")}
+        open_features = [f for f in SENSITIVE_FEATURES if f not in declared]
+        if not open_features:
+            return [PERMISSIONS.finding(Status.PASS, r.final_url, evidence=header_evidence("Permissions-Policy", value),
+                                        rationale="Sensitive browser features are explicitly restricted.")]
+        # Present but incomplete: a presence-only check would wrongly PASS this.
+        return [PERMISSIONS.finding(
+            Status.FAIL, r.final_url, evidence=header_evidence("Permissions-Policy", value),
+            rationale=(f"Header is present but does not restrict {', '.join(open_features)}; those "
+                       "features keep the browser default. Hardening only - not exploitable on its own."),
+            remediation="Add e.g. camera=(), microphone=(), geolocation=() to the policy.",
+            severity=Severity.LOW, confidence=Confidence.MEDIUM,
+        )]
     legacy = r.headers.get("Feature-Policy")
     return [PERMISSIONS.finding(
         Status.FAIL, r.final_url,

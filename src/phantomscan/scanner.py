@@ -16,7 +16,11 @@ from phantomscan.http_client import BudgetExceededError, SafeClient
 # Main HTML document + one JSON API endpoint (different header expectations).
 DEFAULT_PATHS = ("/", "/rest/admin/application-version")
 
-SCOPE_REDIRECT = CheckInfo("PS-SCOPE-001", "Redirect to out-of-scope location")
+SCOPE_REDIRECT = CheckInfo("PS-SCOPE-001", "Redirect to out-of-scope location",
+                           not_applicable="No redirect left the lab scope.")
+
+# Every check the tool knows about - used by the report to show coverage.
+ALL_CHECKS = tuple(info for info, _ in PAGE_CHECKS) + tuple(info for info, _ in PROBES) + (SCOPE_REDIRECT,)
 
 
 def run_scan(client: SafeClient, paths=DEFAULT_PATHS) -> FindingSet:

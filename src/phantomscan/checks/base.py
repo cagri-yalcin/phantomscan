@@ -15,6 +15,8 @@ class CheckInfo:
     id: str
     title: str
     references: list[str] = field(default_factory=list)
+    # Shown in the report when the check produced no finding at all.
+    not_applicable: str = "No applicable response was observed."
 
     def finding(
         self,

@@ -1,0 +1,281 @@
+{
+  "tool": {
+    "name": "phantomscan",
+    "version": "0.1.0"
+  },
+  "scan": {
+    "target": "http://127.0.0.1:3000",
+    "started": "2026-12-15T18:34:42+00:00",
+    "finished": "2026-12-15T18:34:43+00:00",
+    "requests_used": 5,
+    "budget": 50,
+    "timeout_s": 5.0
+  },
+  "summary": {
+    "pass": 6,
+    "fail": 6,
+    "inconclusive": 2,
+    "duplicates_dropped": 0,
+    "not_applicable": 2,
+    "checks_total": 12,
+    "fail_by_severity": {
+      "high": 0,
+      "medium": 2,
+      "low": 4,
+      "info": 0
+    }
+  },
+  "results": {
+    "fail": [
+      {
+        "check_id": "PS-ERR-001",
+        "title": "Verbose error / stack trace disclosure",
+        "status": "fail",
+        "url": "http://127.0.0.1:3000/rest/phantomscan-nonexistent-probe",
+        "evidence": "HTTP 500; stack trace fragment: at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)",
+        "rationale": "Error responses reveal internal file paths and framework details, helping an attacker map the application. Information disclosure - no direct impact.",
+        "remediation": "Return a generic error page in production; log details server-side only.",
+        "severity": "medium",
+        "confidence": "high",
+        "timestamp": "2026-12-15T18:34:43+00:00",
+        "references": [
+          "https://owasp.org/www-community/Improper_Error_Handling"
+        ],
+        "fingerprint": "e176515f0feb26a2"
+      },
+      {
+        "check_id": "PS-HDR-001",
+        "title": "Content-Security-Policy",
+        "status": "fail",
+        "url": "http://127.0.0.1:3000/",
+        "evidence": "Content-Security-Policy: (absent)",
+        "rationale": "Without CSP the browser has no second line of defence if an XSS injection exists: injected scripts run with full page privileges. A missing CSP is not exploitable on its own - it raises the impact of other bugs.",
+        "remediation": "Send an enforcing CSP, starting with default-src 'self' and tightening script-src.",
+        "severity": "medium",
+        "confidence": "high",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/",
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy"
+        ],
+        "fingerprint": "92edca2b01c1a6b4"
+      },
+      {
+        "check_id": "PS-CORS-001",
+        "title": "CORS wildcard origin",
+        "status": "fail",
+        "url": "http://127.0.0.1:3000/",
+        "evidence": "Access-Control-Allow-Origin: *",
+        "rationale": "Any website can read this response from a visitor's browser. Browsers do not send cookies with wildcard CORS, so impact depends on whether sensitive data is returned WITHOUT authentication (or via a bearer token the page reads).",
+        "remediation": "Return an explicit allow-list of trusted origins instead of *.",
+        "severity": "low",
+        "confidence": "medium",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin"
+        ],
+        "fingerprint": "31afa51f04f67ed6"
+      },
+      {
+        "check_id": "PS-CORS-001",
+        "title": "CORS wildcard origin",
+        "status": "fail",
+        "url": "http://127.0.0.1:3000/rest/admin/application-version",
+        "evidence": "Access-Control-Allow-Origin: *",
+        "rationale": "Any website can read this response from a visitor's browser. Browsers do not send cookies with wildcard CORS, so impact depends on whether sensitive data is returned WITHOUT authentication (or via a bearer token the page reads).",
+        "remediation": "Return an explicit allow-list of trusted origins instead of *.",
+        "severity": "low",
+        "confidence": "medium",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin"
+        ],
+        "fingerprint": "6309f32f8c9a6c77"
+      },
+      {
+        "check_id": "PS-HDR-005",
+        "title": "Referrer-Policy",
+        "status": "fail",
+        "url": "http://127.0.0.1:3000/",
+        "evidence": "Referrer-Policy: (absent)",
+        "rationale": "Modern browsers default to strict-origin-when-cross-origin, which already limits leakage, so impact is low; the policy is just not explicit.",
+        "remediation": "Send Referrer-Policy: strict-origin-when-cross-origin (or no-referrer).",
+        "severity": "low",
+        "confidence": "low",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/",
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy"
+        ],
+        "fingerprint": "b6f084878aa9403d"
+      },
+      {
+        "check_id": "PS-HDR-006",
+        "title": "Permissions-Policy",
+        "status": "fail",
+        "url": "http://127.0.0.1:3000/",
+        "evidence": "Permissions-Policy: payment=(self)",
+        "rationale": "Header is present but does not restrict camera, microphone, geolocation; those features keep the browser default. Hardening only - not exploitable on its own.",
+        "remediation": "Add e.g. camera=(), microphone=(), geolocation=() to the policy.",
+        "severity": "low",
+        "confidence": "medium",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/",
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy"
+        ],
+        "fingerprint": "57ef3b711c843a57"
+      }
+    ],
+    "inconclusive": [
+      {
+        "check_id": "PS-HDR-004",
+        "title": "Strict-Transport-Security",
+        "status": "inconclusive",
+        "url": "http://127.0.0.1:3000/",
+        "evidence": "Target served over plain HTTP; HSTS is only honoured over HTTPS.",
+        "rationale": "The check could not be evaluated, so no conclusion is drawn.",
+        "remediation": "",
+        "severity": "info",
+        "confidence": "low",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/",
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
+        ],
+        "fingerprint": "2b3640eefc6058e7"
+      },
+      {
+        "check_id": "PS-HDR-004",
+        "title": "Strict-Transport-Security",
+        "status": "inconclusive",
+        "url": "http://127.0.0.1:3000/rest/admin/application-version",
+        "evidence": "Target served over plain HTTP; HSTS is only honoured over HTTPS.",
+        "rationale": "The check could not be evaluated, so no conclusion is drawn.",
+        "remediation": "",
+        "severity": "info",
+        "confidence": "low",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/",
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
+        ],
+        "fingerprint": "b337840b51b0f73e"
+      }
+    ],
+    "pass": [
+      {
+        "check_id": "PS-CORS-002",
+        "title": "CORS origin reflection",
+        "status": "pass",
+        "url": "http://127.0.0.1:3000/rest/admin/application-version",
+        "evidence": "Origin sent: http://phantomscan-probe.invalid; ACAO: *; ACAC: False",
+        "rationale": "Origin is not reflected (wildcard reported separately by PS-CORS-001).",
+        "remediation": "",
+        "severity": "info",
+        "confidence": "high",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://portswigger.net/web-security/cors"
+        ],
+        "fingerprint": "1ad7e008db487754"
+      },
+      {
+        "check_id": "PS-HDR-002",
+        "title": "Clickjacking protection",
+        "status": "pass",
+        "url": "http://127.0.0.1:3000/",
+        "evidence": "X-Frame-Options: SAMEORIGIN",
+        "rationale": "Other origins cannot embed the page in a frame.",
+        "remediation": "",
+        "severity": "info",
+        "confidence": "high",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/",
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options"
+        ],
+        "fingerprint": "30b25f05db067d81"
+      },
+      {
+        "check_id": "PS-HDR-003",
+        "title": "X-Content-Type-Options",
+        "status": "pass",
+        "url": "http://127.0.0.1:3000/",
+        "evidence": "X-Content-Type-Options: nosniff",
+        "rationale": "Browsers will not MIME-sniff responses into executable types.",
+        "remediation": "",
+        "severity": "info",
+        "confidence": "high",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/",
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options"
+        ],
+        "fingerprint": "fcd438ab3e8e8c70"
+      },
+      {
+        "check_id": "PS-HDR-003",
+        "title": "X-Content-Type-Options",
+        "status": "pass",
+        "url": "http://127.0.0.1:3000/rest/admin/application-version",
+        "evidence": "X-Content-Type-Options: nosniff",
+        "rationale": "Browsers will not MIME-sniff responses into executable types.",
+        "remediation": "",
+        "severity": "info",
+        "confidence": "high",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/",
+          "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options"
+        ],
+        "fingerprint": "0b93af009b249af9"
+      },
+      {
+        "check_id": "PS-INFO-001",
+        "title": "Technology/version disclosure in headers",
+        "status": "pass",
+        "url": "http://127.0.0.1:3000/",
+        "evidence": "No Server/X-Powered-By style headers",
+        "rationale": "Response headers do not advertise the technology stack.",
+        "remediation": "",
+        "severity": "info",
+        "confidence": "high",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/"
+        ],
+        "fingerprint": "0d05ec158e05805e"
+      },
+      {
+        "check_id": "PS-INFO-001",
+        "title": "Technology/version disclosure in headers",
+        "status": "pass",
+        "url": "http://127.0.0.1:3000/rest/admin/application-version",
+        "evidence": "No Server/X-Powered-By style headers",
+        "rationale": "Response headers do not advertise the technology stack.",
+        "remediation": "",
+        "severity": "info",
+        "confidence": "high",
+        "timestamp": "2026-12-15T18:34:42+00:00",
+        "references": [
+          "https://owasp.org/www-project-secure-headers/"
+        ],
+        "fingerprint": "e247c5ed7667b23a"
+      }
+    ],
+    "not_applicable": [
+      {
+        "check_id": "PS-CKE-001",
+        "title": "Cookie security attributes",
+        "reason": "No Set-Cookie header on scanned responses (cookies may be set by client-side script)."
+      },
+      {
+        "check_id": "PS-SCOPE-001",
+        "title": "Redirect to out-of-scope location",
+        "reason": "No redirect left the lab scope."
+      }
+    ]
+  },
+  "disclaimer": "Educational lab assessment of a local, intentionally vulnerable application. Configuration observations are not proof of exploitability."
+}

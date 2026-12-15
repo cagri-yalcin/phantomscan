@@ -126,9 +126,17 @@ def test_permissions_legacy_feature_policy_noted():
     assert f.status is Status.FAIL and "deprecated" in f.rationale
 
 
-def test_permissions_present_passes():
-    f = only(h.check_permissions(resp({**HTML, "Permissions-Policy": "camera=()"})))
+def test_permissions_complete_passes():
+    policy = "camera=(), microphone=(), geolocation=()"
+    f = only(h.check_permissions(resp({**HTML, "Permissions-Policy": policy})))
     assert f.status is Status.PASS
+
+
+def test_permissions_present_but_incomplete_fails():
+    # Real Juice Shop 20.5.0 value - presence alone must not count as PASS.
+    f = only(h.check_permissions(resp({**HTML, "Permissions-Policy": "payment=(self)"})))
+    assert f.status is Status.FAIL
+    assert "camera" in f.rationale
 
 
 # --- CORS wildcard -------------------------------------------------------------

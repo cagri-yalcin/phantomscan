@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhantomScan report - http://127.0.0.1:3000</title>
+<style>
+  :root { --fail:#c0392b; --pass:#1e8449; --inc:#b9770e; --na:#7f8c8d; --ink:#1c1f23; --mute:#5d6670; --line:#e3e6ea; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 36px 0 12px; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+  .meta { color: var(--mute); font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .card b { display: block; font-size: 28px; }
+  .card.fail b { color: var(--fail); } .card.pass b { color: var(--pass); } .card.inc b { color: var(--inc); } .card.na b { color: var(--na); }
+  .f { border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 6px; padding: 12px 14px; margin: 10px 0; }
+  .f.fail { --c: var(--fail); } .f.pass { --c: var(--pass); } .f.inconclusive { --c: var(--inc); }
+  .f h3 { font-size: 15px; margin: 0 0 6px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; padding: 1px 7px; border-radius: 10px; background: #eef0f2; margin-right: 4px; }
+  .sev-high { background: #f5b7b1; } .sev-medium { background: #fad7a0; } .sev-low { background: #d6eaf8; }
+  code, .ev { font: 13px/1.4 ui-monospace, Consolas, monospace; }
+  .ev { background: #f6f7f8; padding: 6px 8px; border-radius: 4px; word-break: break-all; margin: 6px 0; }
+  .lbl { color: var(--mute); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  ul.urls { margin: 4px 0; padding-left: 18px; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; } td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  footer { margin-top: 40px; color: var(--mute); font-size: 12px; }
+  @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<h1>PhantomScan report</h1>
+<div class="meta">
+  Target <code>http://127.0.0.1:3000</code> &middot; 2026-12-15T18:34:42+00:00 &rarr; 2026-12-15T18:34:43+00:00 &middot;
+  5/50 requests &middot; phantomscan 0.1.0
+</div>
+
+<div class="cards">
+  <div class="card fail"><b>6</b>Fail</div>
+  <div class="card inc"><b>2</b>Inconclusive</div>
+  <div class="card pass"><b>6</b>Pass</div>
+  <div class="card na"><b>2</b>Not applicable</div>
+</div>
+
+
+<h2>Failed checks (5 groups)</h2>
+<div class="f fail">
+  <h3>
+<span class="tag sev-medium">medium</span>    <span class="tag">conf: high</span>
+    <code>PS-ERR-001</code> Verbose error / stack trace disclosure
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">HTTP 500; stack trace fragment: at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)</div>
+  <div class="lbl">Affected URL</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/rest/phantomscan-nonexistent-probe</code></li></ul>
+  <div class="lbl">Rationale</div><div>Error responses reveal internal file paths and framework details, helping an attacker map the application. Information disclosure - no direct impact.</div>
+<div class="lbl" style="margin-top:6px">Remediation</div><div>Return a generic error page in production; log details server-side only.</div><div class="meta"><a href="https://owasp.org/www-community/Improper_Error_Handling" rel="noopener noreferrer">https://owasp.org/www-community/Improper_Error_Handling</a></div>  <div class="meta">2026-12-15T18:34:43+00:00 &middot; id e176515f0feb26a2</div>
+</div>
+<div class="f fail">
+  <h3>
+<span class="tag sev-medium">medium</span>    <span class="tag">conf: high</span>
+    <code>PS-HDR-001</code> Content-Security-Policy
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">Content-Security-Policy: (absent)</div>
+  <div class="lbl">Affected URL</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/</code></li></ul>
+  <div class="lbl">Rationale</div><div>Without CSP the browser has no second line of defence if an XSS injection exists: injected scripts run with full page privileges. A missing CSP is not exploitable on its own - it raises the impact of other bugs.</div>
+<div class="lbl" style="margin-top:6px">Remediation</div><div>Send an enforcing CSP, starting with default-src &#39;self&#39; and tightening script-src.</div><div class="meta"><a href="https://owasp.org/www-project-secure-headers/" rel="noopener noreferrer">https://owasp.org/www-project-secure-headers/</a> &middot; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id 92edca2b01c1a6b4</div>
+</div>
+<div class="f fail">
+  <h3>
+<span class="tag sev-low">low</span>    <span class="tag">conf: medium</span>
+    <code>PS-CORS-001</code> CORS wildcard origin
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">Access-Control-Allow-Origin: *</div>
+  <div class="lbl">Affected URLs</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/</code></li><li><code>http://127.0.0.1:3000/rest/admin/application-version</code></li></ul>
+  <div class="lbl">Rationale</div><div>Any website can read this response from a visitor&#39;s browser. Browsers do not send cookies with wildcard CORS, so impact depends on whether sensitive data is returned WITHOUT authentication (or via a bearer token the page reads).</div>
+<div class="lbl" style="margin-top:6px">Remediation</div><div>Return an explicit allow-list of trusted origins instead of *.</div><div class="meta"><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id 31afa51f04f67ed6</div>
+</div>
+<div class="f fail">
+  <h3>
+<span class="tag sev-low">low</span>    <span class="tag">conf: low</span>
+    <code>PS-HDR-005</code> Referrer-Policy
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">Referrer-Policy: (absent)</div>
+  <div class="lbl">Affected URL</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/</code></li></ul>
+  <div class="lbl">Rationale</div><div>Modern browsers default to strict-origin-when-cross-origin, which already limits leakage, so impact is low; the policy is just not explicit.</div>
+<div class="lbl" style="margin-top:6px">Remediation</div><div>Send Referrer-Policy: strict-origin-when-cross-origin (or no-referrer).</div><div class="meta"><a href="https://owasp.org/www-project-secure-headers/" rel="noopener noreferrer">https://owasp.org/www-project-secure-headers/</a> &middot; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id b6f084878aa9403d</div>
+</div>
+<div class="f fail">
+  <h3>
+<span class="tag sev-low">low</span>    <span class="tag">conf: medium</span>
+    <code>PS-HDR-006</code> Permissions-Policy
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">Permissions-Policy: payment=(self)</div>
+  <div class="lbl">Affected URL</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/</code></li></ul>
+  <div class="lbl">Rationale</div><div>Header is present but does not restrict camera, microphone, geolocation; those features keep the browser default. Hardening only - not exploitable on its own.</div>
+<div class="lbl" style="margin-top:6px">Remediation</div><div>Add e.g. camera=(), microphone=(), geolocation=() to the policy.</div><div class="meta"><a href="https://owasp.org/www-project-secure-headers/" rel="noopener noreferrer">https://owasp.org/www-project-secure-headers/</a> &middot; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id 57ef3b711c843a57</div>
+</div>
+
+<h2>Inconclusive checks</h2>
+<div class="f inconclusive">
+  <h3>
+    <span class="tag">conf: low</span>
+    <code>PS-HDR-004</code> Strict-Transport-Security
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">Target served over plain HTTP; HSTS is only honoured over HTTPS.</div>
+  <div class="lbl">Affected URLs</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/</code></li><li><code>http://127.0.0.1:3000/rest/admin/application-version</code></li></ul>
+  <div class="lbl">Rationale</div><div>The check could not be evaluated, so no conclusion is drawn.</div>
+<div class="meta"><a href="https://owasp.org/www-project-secure-headers/" rel="noopener noreferrer">https://owasp.org/www-project-secure-headers/</a> &middot; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id 2b3640eefc6058e7</div>
+</div>
+
+<h2>Passed checks</h2>
+<div class="f pass">
+  <h3>
+    <span class="tag">conf: high</span>
+    <code>PS-CORS-002</code> CORS origin reflection
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">Origin sent: http://phantomscan-probe.invalid; ACAO: *; ACAC: False</div>
+  <div class="lbl">Affected URL</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/rest/admin/application-version</code></li></ul>
+  <div class="lbl">Rationale</div><div>Origin is not reflected (wildcard reported separately by PS-CORS-001).</div>
+<div class="meta"><a href="https://portswigger.net/web-security/cors" rel="noopener noreferrer">https://portswigger.net/web-security/cors</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id 1ad7e008db487754</div>
+</div>
+<div class="f pass">
+  <h3>
+    <span class="tag">conf: high</span>
+    <code>PS-HDR-002</code> Clickjacking protection
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">X-Frame-Options: SAMEORIGIN</div>
+  <div class="lbl">Affected URL</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/</code></li></ul>
+  <div class="lbl">Rationale</div><div>Other origins cannot embed the page in a frame.</div>
+<div class="meta"><a href="https://owasp.org/www-project-secure-headers/" rel="noopener noreferrer">https://owasp.org/www-project-secure-headers/</a> &middot; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id 30b25f05db067d81</div>
+</div>
+<div class="f pass">
+  <h3>
+    <span class="tag">conf: high</span>
+    <code>PS-HDR-003</code> X-Content-Type-Options
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">X-Content-Type-Options: nosniff</div>
+  <div class="lbl">Affected URLs</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/</code></li><li><code>http://127.0.0.1:3000/rest/admin/application-version</code></li></ul>
+  <div class="lbl">Rationale</div><div>Browsers will not MIME-sniff responses into executable types.</div>
+<div class="meta"><a href="https://owasp.org/www-project-secure-headers/" rel="noopener noreferrer">https://owasp.org/www-project-secure-headers/</a> &middot; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id fcd438ab3e8e8c70</div>
+</div>
+<div class="f pass">
+  <h3>
+    <span class="tag">conf: high</span>
+    <code>PS-INFO-001</code> Technology/version disclosure in headers
+  </h3>
+  <div class="lbl">Evidence</div><div class="ev">No Server/X-Powered-By style headers</div>
+  <div class="lbl">Affected URLs</div>
+  <ul class="urls"><li><code>http://127.0.0.1:3000/</code></li><li><code>http://127.0.0.1:3000/rest/admin/application-version</code></li></ul>
+  <div class="lbl">Rationale</div><div>Response headers do not advertise the technology stack.</div>
+<div class="meta"><a href="https://owasp.org/www-project-secure-headers/" rel="noopener noreferrer">https://owasp.org/www-project-secure-headers/</a></div>  <div class="meta">2026-12-15T18:34:42+00:00 &middot; id 0d05ec158e05805e</div>
+</div>
+
+<h2>Not applicable</h2>
+<table><tr><th>Check</th><th>Title</th><th>Reason</th></tr>
+<tr><td><code>PS-CKE-001</code></td><td>Cookie security attributes</td><td>No Set-Cookie header on scanned responses (cookies may be set by client-side script).</td></tr><tr><td><code>PS-SCOPE-001</code></td><td>Redirect to out-of-scope location</td><td>No redirect left the lab scope.</td></tr></table>
+
+<footer>Educational lab assessment of a local, intentionally vulnerable application. Configuration observations are not proof of exploitability.</footer>
+</body>
+</html>
