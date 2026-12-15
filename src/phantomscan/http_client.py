@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import requests
+from requests.structures import CaseInsensitiveDict
 
 from phantomscan.scope import OutOfScopeError, Scope
 
@@ -34,7 +35,7 @@ class FetchResult:
     url: str  # URL originally requested
     final_url: str  # URL of the last response actually received
     status: int | None = None
-    headers: dict[str, str] = field(default_factory=dict)
+    headers: CaseInsensitiveDict = field(default_factory=CaseInsensitiveDict)
     body: str = ""
     redirects: list[str] = field(default_factory=list)  # in-scope hops followed
     blocked_redirect: str | None = None  # out-of-scope Location that was refused
@@ -70,7 +71,9 @@ class SafeClient:
     def remaining(self) -> int:
         return self.budget - self.sent
 
-    def fetch(self, path_or_url: str, method: str = "GET") -> FetchResult:
+    def fetch(
+        self, path_or_url: str, method: str = "GET", extra_headers: dict | None = None
+    ) -> FetchResult:
         method = method.upper()
         if method not in SAFE_METHODS:
             raise ValueError(f"method {method} not allowed (read-only tool)")
@@ -80,13 +83,13 @@ class SafeClient:
         current = url
 
         for hop in range(self.max_redirects + 1):
-            response = self._send(method, current, result)
+            response = self._send(method, current, result, extra_headers)
             if response is None:
                 return result  # error already recorded
 
             result.final_url = current
             result.status = response.status_code
-            result.headers = dict(response.headers)
+            result.headers = CaseInsensitiveDict(response.headers)
             result.body = response.content[:MAX_BODY_BYTES].decode(
                 response.encoding or "utf-8", errors="replace"
             )
@@ -106,7 +109,7 @@ class SafeClient:
 
         return result
 
-    def _send(self, method: str, url: str, result: FetchResult):
+    def _send(self, method: str, url: str, result: FetchResult, extra_headers=None):
         if self.sent >= self.budget:
             raise BudgetExceededError(f"request budget of {self.budget} exhausted")
         if self.sent and self.delay:
@@ -120,7 +123,7 @@ class SafeClient:
                 url,
                 timeout=self.timeout,
                 allow_redirects=False,
-                headers={"User-Agent": USER_AGENT},
+                headers={"User-Agent": USER_AGENT, **(extra_headers or {})},
             )
         except requests.Timeout:
             result.error = "timeout"

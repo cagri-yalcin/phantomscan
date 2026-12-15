@@ -17,12 +17,15 @@ class FakeSession:
     """Returns queued responses (or raises queued exceptions) in order and
     records every request so tests can assert exactly what was sent."""
 
-    def __init__(self, *responses):
+    def __init__(self, *responses, default=None):
         self.queue = list(responses)
+        self.default = default  # returned when the queue is empty
         self.calls = []
 
     def request(self, method, url, **kwargs):
         self.calls.append((method, url, kwargs))
+        if not self.queue and self.default is not None:
+            return self.default
         if not self.queue:
             raise AssertionError(f"unexpected request: {method} {url}")
         item = self.queue.pop(0)

@@ -10,10 +10,10 @@ import requests
 from fakes import FakeResponse, FakeSession
 
 
-def fake_client(*responses):
+def fake_client(*responses, default=None):
     return SafeClient(
         Scope.from_target("http://127.0.0.1:3000"),
-        session=FakeSession(*responses),
+        session=FakeSession(*responses, default=default),
         delay=0,
     )
 
@@ -22,9 +22,11 @@ def test_version_is_set():
     assert phantomscan.__version__ == "0.1.0"
 
 
-def test_cli_fetches_target(capsys):
-    assert main([], client=fake_client(FakeResponse(200, {"A": "1"}))) == EXIT_OK
-    assert "HTTP 200" in capsys.readouterr().out
+def test_cli_runs_full_scan(capsys):
+    page = FakeResponse(200, {"Content-Type": "text/html"})
+    assert main([], client=fake_client(default=page)) == EXIT_OK
+    out = capsys.readouterr().out
+    assert "Summary:" in out and "PS-HDR-001" in out
 
 
 def test_cli_refuses_external_target(capsys):
