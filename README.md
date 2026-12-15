@@ -1,15 +1,119 @@
-# PhantomScan
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="PhantomScan – scope-locked HTTP security configuration assessor" width="100%">
+</p>
 
-Scope-locked HTTP security configuration assessor built for **Operation Phantom – Challenge 001**.
-It analyses HTTP responses and security headers of a **local** OWASP Juice Shop instance and
-produces evidence-backed findings in JSON and HTML.
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-134%20passing-22c55e">
+  <img alt="Target" src="https://img.shields.io/badge/target-OWASP%20Juice%20Shop%2020.5.0-f59e0b">
+  <img alt="Scope" src="https://img.shields.io/badge/scope-127.0.0.1%20only-7c3aed">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
+</p>
 
-> Educational lab tool. It only accepts `127.0.0.1` / `localhost` targets and must never be
-> pointed at real websites, other participants' machines or the public Juice Shop demo.
+<p align="center">
+  <b>Operation Phantom · Season 01 · Challenge 001</b><br>
+  A Python tool that inspects the HTTP responses of a <b>local</b> OWASP Juice Shop, reports security
+  configuration findings <b>with evidence</b>, and refuses to touch anything outside the lab.
+</p>
 
-## Status
+---
 
-R1 (scope control), R2 (analysis), R3 (finding model), R4 (tests) and R5 (JSON + HTML report) implemented.
+> **Educational lab tool.** It only accepts `127.0.0.1` / `localhost` targets and must never be pointed at
+> real websites, other participants' machines or the public Juice Shop demo.
+
+## Highlights
+
+| | |
+|---|---|
+| 🔒 **Scope-locked by design** | Exact allow-list (`127.0.0.1`, `localhost`, same port). Tricks like `127.1`, `0x7f.0.0.1`, `127.0.0.1@evil.example` and backslash confusion are refused. Every redirect hop is re-checked and never followed out of scope. |
+| 🧾 **Evidence, not opinions** | Every finding carries a check ID, UTC timestamp, redacted evidence, confidence level, risk rationale and a fix. |
+| 🎯 **False-positive aware** | Three-state results (pass / fail / inconclusive) plus *not applicable*. HSTS is not judged on plain HTTP; page-only headers are not demanded from JSON APIs. |
+| 🕵️ **Secrets never stored** | JWTs, e-mails, credentials and cookie values are masked before anything is written. |
+| 🔏 **Sealed evidence** | `SHA256SUMS` manifest in standard `sha256sum` format – reviewers can verify without trusting this tool. |
+| 🧪 **134 offline tests** | Synthetic HTTP layer, zero real network traffic during testing. |
+| 🐢 **Gentle by default** | GET/HEAD only, 50-request budget, 5 s timeout, 100 ms delay. A full scan uses **5 requests**. |
+
+## Results against Juice Shop 20.5.0
+
+<p align="center">
+  <img src="docs/assets/report.png" alt="PhantomScan HTML report" width="85%">
+</p>
+
+| ID | Finding | Severity | Status |
+|---|---|:---:|:---:|
+| `PS-ERR-001` | Stack trace with internal paths in error responses | 🟠 Medium | ❌ Fail |
+| `PS-HDR-001` | No Content-Security-Policy | 🟠 Medium | ❌ Fail |
+| `PS-CORS-001` | `Access-Control-Allow-Origin: *` on page and REST API | 🔵 Low | ❌ Fail |
+| `PS-HDR-006` | Permissions-Policy present but camera/mic/geolocation unrestricted | 🔵 Low | ❌ Fail |
+| `PS-HDR-005` | No Referrer-Policy (browser default mitigates) | 🔵 Low | ❌ Fail |
+| `PS-HDR-004` | HSTS – not meaningful on plain HTTP | – | ⚠️ Inconclusive |
+| `PS-HDR-002` | Clickjacking protection (`X-Frame-Options: SAMEORIGIN`) | – | ✅ Pass |
+| `PS-HDR-003` | `X-Content-Type-Options: nosniff` | – | ✅ Pass |
+| `PS-INFO-001` | No version-disclosing headers | – | ✅ Pass |
+| `PS-CORS-002` | Arbitrary Origin not reflected | – | ✅ Pass |
+
+Every result above was **independently cross-checked with `curl`**
+([`evidence/manual_headers_root.txt`](evidence/manual_headers_root.txt),
+[`evidence/manual_error_page.html`](evidence/manual_error_page.html)). No false positives were found.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[CLI] --> B[Scope<br/>allow-list]
+    B --> C[SafeClient<br/>budget · timeout · manual redirects]
+    C --> D[Passive checks<br/>9 header checks]
+    C --> E[Read-only probes<br/>CORS · error page]
+    D --> F[FindingSet<br/>redact · dedupe · 3 states]
+    E --> F
+    F --> G[JSON report]
+    F --> H[HTML report]
+    F --> I[SHA256SUMS seal]
+```
+
+## Quick start
+
+```bash
+# 1. Start Juice Shop on loopback only
+docker run -d --name juiceshop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+
+# 2. Install
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+pip install -e .[dev]
+
+# 3. Scan
+python -m phantomscan --target http://127.0.0.1:3000
+
+# 4. Test
+pytest
+```
+
+Reports are written to `out/report.json` and `out/report.html`.
+
+```text
+phantomscan 0.1.0 - scope: http://127.0.0.1:3000 - budget: 50
+
+[FAIL] medium PS-HDR-001   Content-Security-Policy  <http://127.0.0.1:3000/>
+                Content-Security-Policy: (absent)
+[FAIL] medium PS-ERR-001   Verbose error / stack trace disclosure  <.../rest/phantomscan-nonexistent-probe>
+                HTTP 500; stack trace fragment: at Layer.handle [as handle_request] (/juice-shop/node_modules/...)
+[ ?? ]        PS-HDR-004   Strict-Transport-Security  <http://127.0.0.1:3000/>
+                Target served over plain HTTP; HSTS is only honoured over HTTPS.
+[PASS]        PS-HDR-002   Clickjacking protection  <http://127.0.0.1:3000/>
+                X-Frame-Options: SAMEORIGIN
+...
+Summary: 6 fail, 6 pass, 2 inconclusive, 2 not applicable, 0 duplicates dropped
+[budget] 5/50 requests used
+```
+
+```text
+$ python -m phantomscan --target https://demo.owasp-juice.shop
+[scope] REFUSED: 'https://demo.owasp-juice.shop': host 'demo.owasp-juice.shop' not in allow-list
+```
+
+**Options:** `--budget N`, `--timeout S`, `--out DIR`, `--no-report`, `--seal DIR`, `--verify DIR`
+**Exit codes:** `0` done · `1` integrity check failed · `2` refused by scope control · `3` target unreachable
 
 ## Checks
 
@@ -28,15 +132,25 @@ R1 (scope control), R2 (analysis), R3 (finding model), R4 (tests) and R5 (JSON +
 | PS-ERR-001 | Stack trace in error response (one GET to a non-existent path) | active, read-only |
 | PS-SCOPE-001 | Redirect leaving the lab scope (recorded, never followed) | passive |
 
-Each result is **fail**, **pass**, **inconclusive** (could not be evaluated) or **not applicable**
-(no suitable response observed). A missing header is reported as a hardening gap, not as an
-exploitable vulnerability.
+A missing header is reported as a **hardening gap**, not as an exploitable vulnerability.
 
-## Safety defaults
+## Evidence & integrity
 
-- Only `127.0.0.1` / `localhost` on the target port; every redirect hop is re-checked.
-- GET/HEAD only, 50-request budget, 5 s timeout, 100 ms delay between requests.
-- Evidence is redacted (JWTs, e-mails, cookie values, credentials) before it is stored.
+| File | What it proves |
+|---|---|
+| `evidence/netstat_isolation.txt` | Juice Shop listens on `127.0.0.1:3000` only |
+| `evidence/phone_access_timeout.png` | A phone on the same LAN cannot reach the target |
+| `evidence/phone_router_reachable.png` | …while the same phone *can* reach the router (same network) |
+| `evidence/environment.txt` | Image ID and Juice Shop version, taken from the system |
+| `evidence/scope_refusal.txt` | External target refused |
+| `evidence/scan_report.json` / `.html` | Full scan output |
+| `evidence/SHA256SUMS` | Integrity seal for all of the above |
+
+```bash
+python -m phantomscan --verify evidence    # INTACT: 10 file(s) verified
+```
+
+`.gitattributes` stores `evidence/` byte-exact, so the hashes verify on Windows, Linux and macOS alike.
 
 ## Test environment
 
@@ -46,68 +160,33 @@ exploitable vulnerability.
 | Image | `bkimminich/juice-shop:latest` |
 | Image ID | `sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd` |
 | Bind address | `127.0.0.1:3000` (loopback only) |
-| Host OS | Windows, Docker Desktop (WSL 2) |
-| Python | 3.13 (venv) |
-
-Run command:
-
-```
-docker run -d --name juiceshop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
-```
-
-Isolation evidence is stored in `evidence/` (loopback-only listener, LAN access timeout).
-
-## Installation
-
-```
-python -m venv .venv
-.venv\Scripts\activate
-pip install -e .[dev]
-```
-
-## Usage
-
-```
-python -m phantomscan --target http://127.0.0.1:3000
-```
-
-Options: `--budget N`, `--timeout S`, `--out DIR` (default `out/`), `--no-report`.
-Reports are written to `out/report.json` and `out/report.html`.
-
-Exit codes: `0` scan completed, `1` integrity check failed, `2` target refused by scope control, `3` target unreachable.
-
-### Evidence integrity
-
-Every scan writes `out/SHA256SUMS` next to the reports. The `evidence/` folder is sealed the same way:
-
-```
-python -m phantomscan --seal evidence      # create evidence/SHA256SUMS
-python -m phantomscan --verify evidence    # detect modified, missing or added files
-```
-
-The manifest uses the standard `sha256sum` format, so reviewers can verify it without trusting this tool
-(`sha256sum -c SHA256SUMS` on Linux/macOS, `certutil -hashfile <file> SHA256` on Windows).
-
-## Tests
-
-```
-pytest
-```
+| Host | Windows, Docker Desktop (WSL 2), Python 3.13 venv |
 
 ## Project structure
 
 ```
-src/phantomscan/   source code
-tests/             unit tests (synthetic HTTP responses)
-docs/              technical report
-evidence/          anonymised evidence
+src/phantomscan/   source code (scope, client, checks, findings, report, integrity)
+tests/             134 unit tests on synthetic HTTP responses
+docs/              technical report (PDF)
+evidence/          sealed, anonymised evidence
 ```
+
+📄 **Technical report:** [`docs/technical_report.pdf`](docs/technical_report.pdf)
 
 ## AI and third-party usage
 
-Code and documentation were developed with assistance from Claude (Anthropic).
-Third-party libraries: `requests`, `jinja2`, `pytest`. Full list in `pyproject.toml`.
+Code and documentation were developed with assistance from Claude (Anthropic); every result was run and verified
+in the local lab. Third-party libraries: `requests`, `jinja2`, `pytest` (see `pyproject.toml`). No existing scanner
+code was reused.
+
+## Author
+
+**Çağrı Yalçın** — cybersecurity (purple team) · web application security · Python & C#
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-%C3%87a%C4%9Fr%C4%B1%20Yal%C3%A7%C4%B1n-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ibrahim-%C3%A7a%C4%9Fr%C4%B1-yal%C3%A7%C4%B1n-5571b5420/)
+[![Freelancer](https://img.shields.io/badge/Freelancer-cagriyalcin05-29B2FE?logo=freelancer&logoColor=white)](https://www.freelancer.com/u/cagriyalcin05)
+[![GitHub](https://img.shields.io/badge/GitHub-cagri--yalcin-181717?logo=github&logoColor=white)](https://github.com/cagri-yalcin)
 
 ## License
 
-MIT – see `LICENSE`. Intended for use against your own local lab only.
+MIT – see [`LICENSE`](LICENSE). Intended for use against your own local lab only.
