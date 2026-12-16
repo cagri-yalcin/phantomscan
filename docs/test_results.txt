@@ -1,133 +1,159 @@
 ============================= test session starts =============================
-platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Yaly\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Yaly\Desktop\phantom\.venv\Scripts\python.exe
 cachedir: .pytest_cache
 rootdir: C:\Users\Yaly\Desktop\phantom
 configfile: pyproject.toml
 testpaths: tests
-collecting ... collected 0 items / 11 errors
+collecting ... collected 149 items
 
-=================================== ERRORS ====================================
-_____________________ ERROR collecting tests/test_diff.py _____________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_diff.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_diff.py:9: in <module>
-    from phantomscan.cli import EXIT_INTEGRITY, EXIT_OK, EXIT_REGRESSION, main
-E   ModuleNotFoundError: No module named 'phantomscan'
-___________________ ERROR collecting tests/test_findings.py ___________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_findings.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_findings.py:5: in <module>
-    from phantomscan.findings import Confidence, Finding, FindingSet, Severity, Status
-E   ModuleNotFoundError: No module named 'phantomscan'
-___________________ ERROR collecting tests/test_headers.py ____________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_headers.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_headers.py:6: in <module>
-    from phantomscan.checks import headers as h
-E   ModuleNotFoundError: No module named 'phantomscan'
-_________________ ERROR collecting tests/test_http_client.py __________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_http_client.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_http_client.py:4: in <module>
-    from phantomscan.http_client import BudgetExceededError, SafeClient
-E   ModuleNotFoundError: No module named 'phantomscan'
-__________________ ERROR collecting tests/test_integrity.py ___________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_integrity.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_integrity.py:5: in <module>
-    from phantomscan.cli import main
-E   ModuleNotFoundError: No module named 'phantomscan'
-________________ ERROR collecting tests/test_probes_scanner.py ________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_probes_scanner.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_probes_scanner.py:3: in <module>
-    from phantomscan.checks.probes import PROBE_ORIGIN, probe_cors_reflection, probe_error_disclosure
-E   ModuleNotFoundError: No module named 'phantomscan'
-____________________ ERROR collecting tests/test_redact.py ____________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_redact.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_redact.py:1: in <module>
-    from phantomscan.redact import MAX_EVIDENCE_CHARS, header_evidence, redact, redact_cookie
-E   ModuleNotFoundError: No module named 'phantomscan'
-____________________ ERROR collecting tests/test_report.py ____________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_report.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_report.py:3: in <module>
-    from phantomscan.checks.base import CheckInfo
-E   ModuleNotFoundError: No module named 'phantomscan'
-____________________ ERROR collecting tests/test_sarif.py _____________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_sarif.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_sarif.py:6: in <module>
-    from phantomscan.report.sarif import LEVELS, to_sarif
-E   ModuleNotFoundError: No module named 'phantomscan'
-____________________ ERROR collecting tests/test_scope.py _____________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_scope.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_scope.py:3: in <module>
-    from phantomscan.scope import OutOfScopeError, Scope
-E   ModuleNotFoundError: No module named 'phantomscan'
-____________________ ERROR collecting tests/test_smoke.py _____________________
-ImportError while importing test module 'C:\Users\Yaly\Desktop\phantom\tests\test_smoke.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests\test_smoke.py:3: in <module>
-    import phantomscan
-E   ModuleNotFoundError: No module named 'phantomscan'
-=========================== short test summary info ===========================
-ERROR tests/test_diff.py
-ERROR tests/test_findings.py
-ERROR tests/test_headers.py
-ERROR tests/test_http_client.py
-ERROR tests/test_integrity.py
-ERROR tests/test_probes_scanner.py
-ERROR tests/test_redact.py
-ERROR tests/test_report.py
-ERROR tests/test_sarif.py
-ERROR tests/test_scope.py
-ERROR tests/test_smoke.py
-!!!!!!!!!!!!!!!!!! Interrupted: 11 errors during collection !!!!!!!!!!!!!!!!!!!
-============================= 11 errors in 0.97s ==============================
+tests/test_diff.py::test_hardening_fixes_every_failure PASSED            [  0%]
+tests/test_diff.py::test_cli_diff_prints_and_writes_json PASSED          [  1%]
+tests/test_diff.py::test_regression_is_reported_with_exit_code PASSED    [  2%]
+tests/test_diff.py::test_diff_matches_on_path_not_port PASSED            [  2%]
+tests/test_diff.py::test_diff_rejects_non_report_files PASSED            [  3%]
+tests/test_diff.py::test_diff_sends_no_traffic PASSED                    [  4%]
+tests/test_diff.py::test_real_evidence_report_loads_and_formats PASSED   [  4%]
+tests/test_findings.py::test_required_fields_present PASSED              [  5%]
+tests/test_findings.py::test_serialisable_to_json PASSED                 [  6%]
+tests/test_findings.py::test_strings_accepted_for_enums PASSED           [  6%]
+tests/test_findings.py::test_invalid_status_rejected PASSED              [  7%]
+tests/test_findings.py::test_missing_id_rejected PASSED                  [  8%]
+tests/test_findings.py::test_non_failures_have_no_risk[pass] PASSED      [  8%]
+tests/test_findings.py::test_non_failures_have_no_risk[inconclusive] PASSED [  9%]
+tests/test_findings.py::test_evidence_is_redacted PASSED                 [ 10%]
+tests/test_findings.py::test_duplicates_dropped PASSED                   [ 10%]
+tests/test_findings.py::test_different_url_is_not_duplicate PASSED       [ 11%]
+tests/test_findings.py::test_summary_separates_statuses PASSED           [ 12%]
+tests/test_headers.py::test_csp_missing_fails PASSED                     [ 12%]
+tests/test_headers.py::test_csp_strict_passes PASSED                     [ 13%]
+tests/test_headers.py::test_csp_weak_fails[script-src 'self' 'unsafe-inline'] PASSED [ 14%]
+tests/test_headers.py::test_csp_weak_fails[default-src *] PASSED         [ 14%]
+tests/test_headers.py::test_csp_weak_fails[script-src https:] PASSED     [ 15%]
+tests/test_headers.py::test_csp_without_script_restriction_fails PASSED  [ 16%]
+tests/test_headers.py::test_csp_report_only_noted PASSED                 [ 16%]
+tests/test_headers.py::test_csp_skipped_on_json PASSED                   [ 17%]
+tests/test_headers.py::test_xfo_passes[DENY] PASSED                      [ 18%]
+tests/test_headers.py::test_xfo_passes[sameorigin] PASSED                [ 18%]
+tests/test_headers.py::test_frame_ancestors_passes_without_xfo PASSED    [ 19%]
+tests/test_headers.py::test_framing_missing_fails PASSED                 [ 20%]
+tests/test_headers.py::test_xfo_allow_from_fails_low PASSED              [ 20%]
+tests/test_headers.py::test_framing_skipped_on_json PASSED               [ 21%]
+tests/test_headers.py::test_nosniff_passes PASSED                        [ 22%]
+tests/test_headers.py::test_nosniff_missing_fails PASSED                 [ 22%]
+tests/test_headers.py::test_hsts_on_http_is_inconclusive_not_fail PASSED [ 23%]
+tests/test_headers.py::test_hsts_good_on_https PASSED                    [ 24%]
+tests/test_headers.py::test_hsts_short_on_https_fails PASSED             [ 24%]
+tests/test_headers.py::test_referrer_missing_low_confidence PASSED       [ 25%]
+tests/test_headers.py::test_referrer_weak_fails_and_strict_passes PASSED [ 26%]
+tests/test_headers.py::test_permissions_legacy_feature_policy_noted PASSED [ 26%]
+tests/test_headers.py::test_permissions_complete_passes PASSED           [ 27%]
+tests/test_headers.py::test_permissions_present_but_incomplete_fails PASSED [ 28%]
+tests/test_headers.py::test_cors_wildcard_fails PASSED                   [ 28%]
+tests/test_headers.py::test_cors_specific_origin_passes PASSED           [ 29%]
+tests/test_headers.py::test_no_cors_header_not_reported PASSED           [ 30%]
+tests/test_headers.py::test_version_disclosed_fails_low PASSED           [ 30%]
+tests/test_headers.py::test_product_without_version_is_info PASSED       [ 31%]
+tests/test_headers.py::test_no_disclosure_passes PASSED                  [ 32%]
+tests/test_headers.py::test_cookie_missing_flags_fails_and_value_hidden PASSED [ 32%]
+tests/test_headers.py::test_cookie_secure_not_required_on_http PASSED    [ 33%]
+tests/test_headers.py::test_cookie_secure_required_on_https PASSED       [ 34%]
+tests/test_headers.py::test_multiple_cookies_with_expires_comma PASSED   [ 34%]
+tests/test_headers.py::test_no_cookies_not_reported PASSED               [ 35%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info0-check_csp] PASSED [ 36%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info1-check_framing] PASSED [ 36%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info2-check_nosniff] PASSED [ 37%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info3-check_hsts] PASSED [ 38%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info4-check_referrer] PASSED [ 38%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info5-check_permissions] PASSED [ 39%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info6-check_cors_wildcard] PASSED [ 40%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info7-check_version_disclosure] PASSED [ 40%]
+tests/test_headers.py::test_checks_survive_empty_and_garbage_headers[_info8-check_cookies] PASSED [ 41%]
+tests/test_http_client.py::test_simple_get PASSED                        [ 42%]
+tests/test_http_client.py::test_in_scope_redirect_followed PASSED        [ 42%]
+tests/test_http_client.py::test_out_of_scope_redirect_not_followed PASSED [ 43%]
+tests/test_http_client.py::test_redirect_loop_stops PASSED               [ 44%]
+tests/test_http_client.py::test_timeout_returned_as_error PASSED         [ 44%]
+tests/test_http_client.py::test_connection_error_returned_as_error PASSED [ 45%]
+tests/test_http_client.py::test_budget_enforced PASSED                   [ 46%]
+tests/test_http_client.py::test_redirects_count_against_budget PASSED    [ 46%]
+tests/test_http_client.py::test_unsafe_methods_refused PASSED            [ 47%]
+tests/test_http_client.py::test_absolute_external_url_refused_before_sending PASSED [ 48%]
+tests/test_http_client.py::test_body_truncated_in_memory PASSED          [ 48%]
+tests/test_http_client.py::test_malformed_body_does_not_crash PASSED     [ 49%]
+tests/test_integrity.py::test_manifest_uses_standard_sha256sum_format PASSED [ 50%]
+tests/test_integrity.py::test_untouched_folder_verifies PASSED           [ 51%]
+tests/test_integrity.py::test_modified_file_detected PASSED              [ 51%]
+tests/test_integrity.py::test_deleted_file_detected PASSED               [ 52%]
+tests/test_integrity.py::test_added_file_detected PASSED                 [ 53%]
+tests/test_integrity.py::test_missing_manifest_raises PASSED             [ 53%]
+tests/test_integrity.py::test_cli_seal_and_verify PASSED                 [ 54%]
+tests/test_probes_scanner.py::test_cors_reflection_with_credentials_is_high PASSED [ 55%]
+tests/test_probes_scanner.py::test_cors_reflection_without_credentials_is_medium PASSED [ 55%]
+tests/test_probes_scanner.py::test_cors_wildcard_is_not_reflection PASSED [ 56%]
+tests/test_probes_scanner.py::test_cors_probe_timeout_inconclusive PASSED [ 57%]
+tests/test_probes_scanner.py::test_stack_trace_detected PASSED           [ 57%]
+tests/test_probes_scanner.py::test_clean_404_passes PASSED               [ 58%]
+tests/test_probes_scanner.py::test_word_at_in_normal_text_is_not_stack PASSED [ 59%]
+tests/test_probes_scanner.py::test_scan_produces_all_three_statuses PASSED [ 59%]
+tests/test_probes_scanner.py::test_scan_survives_unreachable_target PASSED [ 60%]
+tests/test_probes_scanner.py::test_scan_respects_budget PASSED           [ 61%]
+tests/test_probes_scanner.py::test_same_response_on_two_paths_not_deduplicated_but_repeat_is PASSED [ 61%]
+tests/test_redact.py::test_jwt_masked PASSED                             [ 62%]
+tests/test_redact.py::test_email_masked PASSED                           [ 63%]
+tests/test_redact.py::test_password_param_masked PASSED                  [ 63%]
+tests/test_redact.py::test_bearer_masked PASSED                          [ 64%]
+tests/test_redact.py::test_plain_text_unchanged PASSED                   [ 65%]
+tests/test_redact.py::test_truncated PASSED                              [ 65%]
+tests/test_redact.py::test_empty PASSED                                  [ 66%]
+tests/test_redact.py::test_cookie_keeps_name_and_flags_drops_value PASSED [ 67%]
+tests/test_redact.py::test_secret_headers_hidden PASSED                  [ 67%]
+tests/test_report.py::test_statuses_kept_separate_and_na_listed PASSED   [ 68%]
+tests/test_report.py::test_fails_sorted_by_severity PASSED               [ 69%]
+tests/test_report.py::test_json_round_trip PASSED                        [ 69%]
+tests/test_report.py::test_html_written_and_sections_present PASSED      [ 70%]
+tests/test_report.py::test_html_escapes_server_controlled_values PASSED  [ 71%]
+tests/test_report.py::test_same_issue_on_two_urls_grouped PASSED         [ 71%]
+tests/test_report.py::test_empty_scan_renders PASSED                     [ 72%]
+tests/test_sarif.py::test_structure_follows_sarif_2_1_0 PASSED           [ 73%]
+tests/test_sarif.py::test_only_failures_become_results PASSED            [ 73%]
+tests/test_sarif.py::test_rules_are_unique_and_indexed PASSED            [ 74%]
+tests/test_sarif.py::test_levels_and_security_severity PASSED            [ 75%]
+tests/test_sarif.py::test_locations_and_fingerprints PASSED              [ 75%]
+tests/test_sarif.py::test_empty_report_is_valid PASSED                   [ 76%]
+tests/test_sarif.py::test_json_serialisable_and_redacted_evidence_kept PASSED [ 77%]
+tests/test_sarif.py::test_cli_writes_sarif_and_seals_it PASSED           [ 77%]
+tests/test_scope.py::test_in_scope_urls_accepted[http://127.0.0.1:3000] PASSED [ 78%]
+tests/test_scope.py::test_in_scope_urls_accepted[http://127.0.0.1:3000/] PASSED [ 79%]
+tests/test_scope.py::test_in_scope_urls_accepted[http://127.0.0.1:3000/rest/products/search?q=apple] PASSED [ 79%]
+tests/test_scope.py::test_in_scope_urls_accepted[HTTP://127.0.0.1:3000/#/login] PASSED [ 80%]
+tests/test_scope.py::test_localhost_target_accepted PASSED               [ 81%]
+tests/test_scope.py::test_out_of_scope_urls_refused[https://demo.owasp-juice.shop/] PASSED [ 81%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://example.com/] PASSED [ 82%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://192.168.1.222:3000/] PASSED [ 83%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://127.0.0.1:8080/] PASSED [ 83%]
+tests/test_scope.py::test_out_of_scope_urls_refused[https://127.0.0.1:3000/] PASSED [ 84%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://127.0.0.1@evil.example:3000/] PASSED [ 85%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://user:pass@127.0.0.1:3000/] PASSED [ 85%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://127.1:3000/] PASSED [ 86%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://2130706433:3000/] PASSED [ 87%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://0x7f.0.0.1:3000/] PASSED [ 87%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://[::1]:3000/] PASSED [ 88%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://127.0.0.1.evil.example:3000/] PASSED [ 89%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://127.0.0.1:3000\\@evil.example/] PASSED [ 89%]
+tests/test_scope.py::test_out_of_scope_urls_refused[ftp://127.0.0.1:3000/] PASSED [ 90%]
+tests/test_scope.py::test_out_of_scope_urls_refused[file:///etc/passwd] PASSED [ 91%]
+tests/test_scope.py::test_out_of_scope_urls_refused[//127.0.0.1:3000/] PASSED [ 91%]
+tests/test_scope.py::test_out_of_scope_urls_refused[127.0.0.1:3000] PASSED [ 92%]
+tests/test_scope.py::test_out_of_scope_urls_refused[http://127.0.0.1:99999/] PASSED [ 93%]
+tests/test_scope.py::test_out_of_scope_urls_refused[] PASSED             [ 93%]
+tests/test_scope.py::test_external_target_refused_at_startup PASSED      [ 94%]
+tests/test_scope.py::test_relative_redirect_resolved_in_scope PASSED     [ 95%]
+tests/test_scope.py::test_redirect_out_of_scope_refused[https://evil.example/] PASSED [ 95%]
+tests/test_scope.py::test_redirect_out_of_scope_refused[//evil.example/path] PASSED [ 96%]
+tests/test_scope.py::test_redirect_out_of_scope_refused[http://127.0.0.1:4000/] PASSED [ 97%]
+tests/test_smoke.py::test_version_is_set PASSED                          [ 97%]
+tests/test_smoke.py::test_cli_runs_full_scan_and_writes_reports PASSED   [ 98%]
+tests/test_smoke.py::test_cli_refuses_external_target PASSED             [ 99%]
+tests/test_smoke.py::test_cli_reports_unreachable PASSED                 [100%]
+
+============================= 149 passed in 1.63s =============================
