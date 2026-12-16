@@ -1,0 +1,59 @@
+name: lab
+
+# Reproducible "find -> fix -> verify" run on a fresh GitHub runner:
+# the original Juice Shop on 127.0.0.1:3000, the hardened copy (lab/hardened)
+# on 127.0.0.1:8080, one PhantomScan scan of each, then --diff.
+# Both apps listen on the runner's loopback interface only.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  before-after:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PhantomScan
+        run: python -m pip install -e .
+
+      - name: Start original Juice Shop (127.0.0.1:3000)
+        run: docker run -d --name juiceshop -p 127.0.0.1:3000:3000 bkimminich/juice-shop:latest
+      - name: Start hardened lab (127.0.0.1:8080)
+        run: docker compose -f lab/hardened/docker-compose.yml up -d
+      - name: Wait until both answer
+        run: |
+          for port in 3000 8080; do
+            for i in $(seq 1 90); do
+              if curl -fsS -o /dev/null "http://127.0.0.1:$port/"; then echo "port $port up"; break; fi
+              sleep 2
+            done
+          done
+          docker image inspect bkimminich/juice-shop:latest --format '{{.Id}}'
+
+      - name: Scan original
+        run: python -m phantomscan --target http://127.0.0.1:3000 --out lab-out/before --sarif
+      - name: Scan hardened
+        run: python -m phantomscan --target http://127.0.0.1:8080 --out lab-out/after --sarif
+      - name: Compare (fails on regression)
+        run: python -m phantomscan --diff lab-out/before/report.json lab-out/after/report.json --out lab-out | tee lab-out/diff.txt
+        shell: bash -o pipefail {0}
+      - name: Summary
+        if: always()
+        run: |
+          echo '### PhantomScan before / after' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat lab-out/diff.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Seal reports
+        if: always()
+        run: python -m phantomscan --seal lab-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phantomscan-before-after
+          path: lab-out

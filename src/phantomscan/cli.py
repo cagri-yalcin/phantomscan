@@ -9,7 +9,9 @@ from phantomscan import __version__
 from phantomscan.findings import Status, utc_now
 from phantomscan.http_client import SafeClient
 from phantomscan.integrity import is_intact, verify_manifest, write_manifest
+from phantomscan.diff import diff_reports, format_diff, load_report, write_diff_json
 from phantomscan.report.builder import build_report
+from phantomscan.report.sarif import write_sarif
 from phantomscan.report.writers import write_html, write_json
 from phantomscan.scanner import ALL_CHECKS, run_scan
 from phantomscan.scope import OutOfScopeError, Scope
@@ -20,6 +22,7 @@ EXIT_OK = 0
 EXIT_INTEGRITY = 1
 EXIT_SCOPE = 2
 EXIT_UNREACHABLE = 3
+EXIT_REGRESSION = 4  # --diff: the "after" scan has a failure the "before" scan did not
 
 ICONS = {Status.FAIL: "[FAIL]", Status.PASS: "[PASS]", Status.INCONCLUSIVE: "[ ?? ]"}
 
@@ -36,6 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-report", action="store_true", help="Console output only")
     parser.add_argument("--seal", metavar="DIR", help="Write a SHA256SUMS manifest for DIR and exit")
     parser.add_argument("--verify", metavar="DIR", help="Verify DIR against its SHA256SUMS and exit")
+    parser.add_argument("--sarif", action="store_true", help="Also write report.sarif (SARIF 2.1.0)")
+    parser.add_argument("--diff", nargs=2, metavar=("BEFORE", "AFTER"),
+                        help="Compare two report.json files (sends no traffic) and exit")
     parser.add_argument("--version", action="version", version=f"phantomscan {__version__}")
     return parser
 
@@ -48,6 +54,8 @@ def main(argv: list[str] | None = None, client: SafeClient | None = None) -> int
         return EXIT_OK
     if args.verify:
         return _verify(Path(args.verify))
+    if args.diff:
+        return _diff(Path(args.diff[0]), Path(args.diff[1]), None if args.no_report else Path(args.out))
 
     try:
         scope = Scope.from_target(args.target)
@@ -92,6 +100,8 @@ def main(argv: list[str] | None = None, client: SafeClient | None = None) -> int
         out = Path(args.out)
         print(f"[report] {write_json(report, out / 'report.json')}")
         print(f"[report] {write_html(report, out / 'report.html')}")
+        if args.sarif:
+            print(f"[report] {write_sarif(report, out / 'report.sarif')}")
         print(f"[integrity] {write_manifest(out)}")
     return EXIT_OK
 
@@ -108,3 +118,15 @@ def _verify(folder: Path) -> int:
     intact = is_intact(result)
     print(f"[integrity] {'INTACT' if intact else 'NOT INTACT'}: {len(result['ok'])} file(s) verified")
     return EXIT_OK if intact else EXIT_INTEGRITY
+
+
+def _diff(before_path: Path, after_path: Path, out: Path | None) -> int:
+    try:
+        result = diff_reports(load_report(before_path), load_report(after_path))
+    except (OSError, ValueError) as exc:
+        print(f"[diff] {exc}", file=sys.stderr)
+        return EXIT_INTEGRITY
+    print(format_diff(result))
+    if out is not None:
+        print(f"[report] {write_diff_json(result, out / 'diff.json')}")
+    return EXIT_REGRESSION if result["regression"] else EXIT_OK

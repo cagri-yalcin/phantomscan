@@ -1,0 +1,27 @@
+# Hardened lab: the same OWASP Juice Shop image behind a small Caddy proxy that
+# fixes the configuration issues PhantomScan found. Only the proxy is published,
+# and only on the loopback interface.
+#
+#   docker compose up -d      ->  hardened app on http://127.0.0.1:8080
+#   docker compose down
+#
+# The original, unhardened Juice Shop keeps running on 127.0.0.1:3000 so both
+# can be scanned and compared with `phantomscan --diff`.
+
+name: phantomscan-hardened-lab
+
+services:
+  juiceshop:
+    image: bkimminich/juice-shop:latest   # same image as the original scan
+    restart: unless-stopped
+    # no "ports:" - reachable only from the proxy on the internal network
+
+  proxy:
+    image: caddy:2
+    depends_on:
+      - juiceshop
+    ports:
+      - "127.0.0.1:8080:8080"           # loopback only, like the original lab
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    restart: unless-stopped

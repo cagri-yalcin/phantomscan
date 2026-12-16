@@ -1,0 +1,36 @@
+# Each block below fixes one PhantomScan finding. The application itself is
+# not modified: this is the "fix it at the edge" approach a blue team would
+# use while developers work on the code.
+
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	# PS-INFO-001 - do not advertise the proxy in a Server header
+	header -Server
+
+	reverse_proxy juiceshop:3000 {
+		# PS-CORS-001 - drop the wildcard; the app is same-origin and needs no CORS
+		header_down -Access-Control-Allow-Origin
+
+		# PS-HDR-006 - restrict camera, microphone and geolocation
+		# (Feature-Policy is the deprecated predecessor, so it is removed)
+		header_down -Feature-Policy
+		header_down Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(self)"
+
+		# PS-HDR-001 - enforcing CSP without 'unsafe-inline' / 'unsafe-eval' for scripts.
+		# cdnjs is allowed because Juice Shop loads its cookie banner from there.
+		header_down Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+
+		# PS-HDR-005 - explicit referrer policy instead of relying on the browser default
+		header_down Referrer-Policy "strict-origin-when-cross-origin"
+
+		# PS-ERR-001 - never pass a stack trace to the client; log it on the server instead
+		@server_error status 5xx
+		handle_response @server_error {
+			respond "Something went wrong. Please try again later." 500
+		}
+	}
+}

@@ -8,7 +8,8 @@
   <img alt="Target" src="https://img.shields.io/badge/target-OWASP%20Juice%20Shop%2020.5.0-f59e0b">
   <img alt="Scope" src="https://img.shields.io/badge/scope-127.0.0.1%20only-7c3aed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
-  <a href="https://github.com/cagri-yalcin/phantomscan/releases/tag/v0.1.0"><img alt="Release" src="https://img.shields.io/github/v/release/cagri-yalcin/phantomscan?label=release"></a>
+  <a href="https://github.com/cagri-yalcin/phantomscan/actions/workflows/lab.yml"><img alt="Before/after lab" src="https://img.shields.io/github/actions/workflow/status/cagri-yalcin/phantomscan/lab.yml?branch=main&label=before%2Fafter%20lab&logo=docker"></a>
+  <a href="https://github.com/cagri-yalcin/phantomscan/releases"><img alt="Release" src="https://img.shields.io/github/v/release/cagri-yalcin/phantomscan?label=release"></a>
 </p>
 
 <p align="center">
@@ -31,7 +32,9 @@
 | 🎯 **False-positive aware** | Three-state results (pass / fail / inconclusive) plus *not applicable*. HSTS is not judged on plain HTTP; page-only headers are not demanded from JSON APIs. |
 | 🕵️ **Secrets never stored** | JWTs, e-mails, credentials and cookie values are masked before anything is written. |
 | 🔏 **Sealed evidence** | `SHA256SUMS` manifest in standard `sha256sum` format – reviewers can verify without trusting this tool. |
-| 🧪 **134 offline tests** | Synthetic HTTP layer, zero real network traffic during testing. |
+| 🧪 **149 offline tests** | Synthetic HTTP layer, zero real network traffic during testing. |
+| 🔁 **Find → fix → verify** | `--diff` compares two scans (fixed / still failing / regression); [`lab/hardened`](lab/hardened) fixes every finding at the edge and proves it. |
+| 📤 **SARIF export** | `--sarif` writes SARIF 2.1.0 for GitHub code scanning and other security tools. |
 | 🐢 **Gentle by default** | GET/HEAD only, 50-request budget, 5 s timeout, 100 ms delay. A full scan uses **5 requests**. |
 
 ## See it in action
@@ -52,7 +55,7 @@ git clone https://github.com/cagri-yalcin/phantomscan
 cd phantomscan
 pip install -e .[dev]
 
-pytest -q                                                  # 134 passed
+pytest -q                                                  # 149 passed
 python -m phantomscan --verify evidence                    # INTACT: 10 file(s) verified
 python -m phantomscan --target https://demo.owasp-juice.shop   # REFUSED, exit code 2
 python -m phantomscan --target http://127.0.0.1@evil.example   # REFUSED, exit code 2
@@ -83,6 +86,31 @@ The same tests also run automatically on Python 3.11, 3.12 and 3.13 on every pus
 Every result above was **independently cross-checked with `curl`**
 ([`evidence/manual_headers_root.txt`](evidence/manual_headers_root.txt),
 [`evidence/manual_error_page.html`](evidence/manual_error_page.html)). No false positives were found.
+
+## Fix it and prove it (v0.2.0)
+
+Finding problems is half the job. [`lab/hardened/`](lab/hardened) runs the **same Juice Shop image** behind a
+small Caddy reverse proxy that fixes every finding without touching the application, and `--diff` proves it:
+
+| Finding | Fix at the edge |
+|---|---|
+| `PS-HDR-001` No CSP | Enforcing CSP, no `'unsafe-inline'` / `'unsafe-eval'` for scripts |
+| `PS-HDR-005` No Referrer-Policy | `strict-origin-when-cross-origin` |
+| `PS-HDR-006` Sensitive features open | `camera=(), microphone=(), geolocation=()` |
+| `PS-CORS-001` Wildcard CORS | `Access-Control-Allow-Origin` removed |
+| `PS-ERR-001` Stack trace | Upstream 5xx replaced by a generic message |
+
+```bash
+python -m phantomscan --diff before/report.json after/report.json
+```
+
+This runs automatically on every push in the [**lab** workflow](https://github.com/cagri-yalcin/phantomscan/actions/workflows/lab.yml):
+a fresh GitHub runner starts both apps on its loopback interface, scans them, runs `--diff` and publishes the
+sealed reports as a downloadable artifact.
+
+Results are matched on check ID and path, so the original app on `:3000` and the hardened one on `:8080` can be
+compared directly. The comparison only reads the two JSON files and sends no traffic. Step-by-step instructions:
+[`lab/hardened/README.md`](lab/hardened/README.md).
 
 ## How it works
 
@@ -140,8 +168,8 @@ $ python -m phantomscan --target https://demo.owasp-juice.shop
 [scope] REFUSED: 'https://demo.owasp-juice.shop': host 'demo.owasp-juice.shop' not in allow-list
 ```
 
-**Options:** `--budget N`, `--timeout S`, `--out DIR`, `--no-report`, `--seal DIR`, `--verify DIR`
-**Exit codes:** `0` done · `1` integrity check failed · `2` refused by scope control · `3` target unreachable
+**Options:** `--budget N`, `--timeout S`, `--out DIR`, `--no-report`, `--sarif`, `--diff BEFORE AFTER`, `--seal DIR`, `--verify DIR`
+**Exit codes:** `0` done · `1` integrity check failed / unreadable report · `2` refused by scope control · `3` target unreachable · `4` `--diff` found a regression
 
 ## Checks
 
@@ -194,7 +222,8 @@ python -m phantomscan --verify evidence    # INTACT: 10 file(s) verified
 
 ```
 src/phantomscan/   source code (scope, client, checks, findings, report, integrity)
-tests/             134 unit tests on synthetic HTTP responses
+tests/             149 unit tests on synthetic HTTP responses
+lab/hardened/      Caddy proxy that fixes the findings (before/after demo)
 docs/              technical report (PDF)
 evidence/          sealed, anonymised evidence
 ```
@@ -218,7 +247,8 @@ bulgularını **kanıtıyla** raporlayan bir Python aracıdır.
 - **Yanlış pozitif kontrolü:** Geçti / kaldı / değerlendirilemedi / uygulanamaz ayrımı; düz HTTP'de HSTS yargılanmaz.
 - **Mühürlü kanıt:** `evidence/` klasörü SHA-256 ile mühürlüdür; tek bir değişiklik bile `--verify` ile yakalanır.
 - **Sonuç (Juice Shop 20.5.0):** 5 istekte 5 farklı sorun (6 kayıt): stack trace sızıntısı, eksik CSP, CORS wildcard, kısıtlanmamış Permissions-Policy, eksik Referrer-Policy. Tümü `curl` ile bağımsız olarak doğrulandı.
-- **Test:** 134 çevrimdışı birim testi, her push'ta GitHub Actions'ta çalışır.
+- **Bul → düzelt → doğrula (v0.2.0):** `lab/hardened/` aynı Juice Shop'u bulguları düzelten bir Caddy proxy'nin arkasında çalıştırır; `--diff` iki taramayı karşılaştırıp neyin düzeldiğini gösterir. Bulgular `--sarif` ile GitHub güvenlik sekmesine aktarılabilir.
+- **Test:** 149 çevrimdışı birim testi, her push'ta GitHub Actions'ta çalışır.
 
 📄 Ayrıntılar: [`docs/technical_report.pdf`](docs/technical_report.pdf)
 

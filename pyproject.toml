@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phantomscan"
-version = "0.1.0"
+version = "0.2.0"
 description = "Scope-locked HTTP security configuration assessor for a local OWASP Juice Shop lab"
 readme = "README.md"
 license = "MIT"
