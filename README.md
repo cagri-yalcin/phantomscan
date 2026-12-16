@@ -100,9 +100,26 @@ small Caddy reverse proxy that fixes every finding without touching the applicat
 | `PS-CORS-001` Wildcard CORS | `Access-Control-Allow-Origin` removed |
 | `PS-ERR-001` Stack trace | Upstream 5xx replaced by a generic message |
 
-```bash
-python -m phantomscan --diff before/report.json after/report.json
+Real result from the [first CI lab run](https://github.com/cagri-yalcin/phantomscan/actions/runs/49908416682)
+(fresh GitHub runner, Juice Shop 20.5.0, commit `5e4293e`):
+
+```text
+$ python -m phantomscan --diff before/report.json after/report.json
+before: http://127.0.0.1:3000  (6 fail)
+after:  http://127.0.0.1:8080  (0 fail)
+
+[FIXED     ] PS-ERR-001   /rest/phantomscan-nonexistent-probe    fail -> pass
+[FIXED     ] PS-HDR-001   /                                      fail -> pass
+[FIXED     ] PS-HDR-005   /                                      fail -> pass
+[FIXED     ] PS-HDR-006   /                                      fail -> pass
+[GONE      ] PS-CORS-001  /                                      fail -> -
+[GONE      ] PS-CORS-001  /rest/admin/application-version        fail -> -
+
+Fixed 6, still failing 0, regressions 0, unchanged 8
 ```
+
+The "before" scan on the runner reproduces the original lab result exactly (6 fail), and the hardened copy has
+**no failures and no regressions**. HSTS stays inconclusive on both, as expected on plain HTTP.
 
 This runs automatically on every push in the [**lab** workflow](https://github.com/cagri-yalcin/phantomscan/actions/workflows/lab.yml):
 a fresh GitHub runner starts both apps on its loopback interface, scans them, runs `--diff` and publishes the
@@ -247,7 +264,7 @@ bulgularını **kanıtıyla** raporlayan bir Python aracıdır.
 - **Yanlış pozitif kontrolü:** Geçti / kaldı / değerlendirilemedi / uygulanamaz ayrımı; düz HTTP'de HSTS yargılanmaz.
 - **Mühürlü kanıt:** `evidence/` klasörü SHA-256 ile mühürlüdür; tek bir değişiklik bile `--verify` ile yakalanır.
 - **Sonuç (Juice Shop 20.5.0):** 5 istekte 5 farklı sorun (6 kayıt): stack trace sızıntısı, eksik CSP, CORS wildcard, kısıtlanmamış Permissions-Policy, eksik Referrer-Policy. Tümü `curl` ile bağımsız olarak doğrulandı.
-- **Bul → düzelt → doğrula (v0.2.0):** `lab/hardened/` aynı Juice Shop'u bulguları düzelten bir Caddy proxy'nin arkasında çalıştırır; `--diff` iki taramayı karşılaştırıp neyin düzeldiğini gösterir. Bulgular `--sarif` ile GitHub güvenlik sekmesine aktarılabilir.
+- **Bul → düzelt → doğrula (v0.2.0):** `lab/hardened/` aynı Juice Shop'u bulguları düzelten bir Caddy proxy'nin arkasında çalıştırır; `--diff` iki taramayı karşılaştırıp neyin düzeldiğini gösterir. GitHub'daki otomatik lab çalışmasında gerçek sonuç: **6 bulgu → 0 bulgu, 0 regresyon**. Bulgular `--sarif` ile GitHub güvenlik sekmesine aktarılabilir.
 - **Test:** 149 çevrimdışı birim testi, her push'ta GitHub Actions'ta çalışır.
 
 📄 Ayrıntılar: [`docs/technical_report.pdf`](docs/technical_report.pdf)
