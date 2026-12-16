@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-134%20passing-22c55e">
+  <a href="https://github.com/cagri-yalcin/phantomscan/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/cagri-yalcin/phantomscan/tests.yml?branch=main&label=tests&logo=github"></a>
   <img alt="Target" src="https://img.shields.io/badge/target-OWASP%20Juice%20Shop%2020.5.0-f59e0b">
   <img alt="Scope" src="https://img.shields.io/badge/scope-127.0.0.1%20only-7c3aed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
