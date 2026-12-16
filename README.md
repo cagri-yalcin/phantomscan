@@ -8,6 +8,7 @@
   <img alt="Target" src="https://img.shields.io/badge/target-OWASP%20Juice%20Shop%2020.5.0-f59e0b">
   <img alt="Scope" src="https://img.shields.io/badge/scope-127.0.0.1%20only-7c3aed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
+  <a href="https://github.com/cagri-yalcin/phantomscan/releases/tag/v0.1.0"><img alt="Release" src="https://img.shields.io/github/v/release/cagri-yalcin/phantomscan?label=release"></a>
 </p>
 
 <p align="center">
@@ -32,6 +33,33 @@
 | 🔏 **Sealed evidence** | `SHA256SUMS` manifest in standard `sha256sum` format – reviewers can verify without trusting this tool. |
 | 🧪 **134 offline tests** | Synthetic HTTP layer, zero real network traffic during testing. |
 | 🐢 **Gentle by default** | GET/HEAD only, 50-request budget, 5 s timeout, 100 ms delay. A full scan uses **5 requests**. |
+
+## See it in action
+
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="PhantomScan refusing out-of-scope targets, detecting tampered evidence and running its tests" width="85%">
+</p>
+
+Real output, recorded from the released code: out-of-scope targets are refused, a tampered evidence file is
+detected, and the offline test suite passes.
+
+## Verify it yourself in 60 seconds (no Docker needed)
+
+These steps only need Python 3.11+. They send **no** traffic to any target.
+
+```bash
+git clone https://github.com/cagri-yalcin/phantomscan
+cd phantomscan
+pip install -e .[dev]
+
+pytest -q                                                  # 134 passed
+python -m phantomscan --verify evidence                    # INTACT: 10 file(s) verified
+python -m phantomscan --target https://demo.owasp-juice.shop   # REFUSED, exit code 2
+python -m phantomscan --target http://127.0.0.1@evil.example   # REFUSED, exit code 2
+```
+
+The same tests also run automatically on Python 3.11, 3.12 and 3.13 on every push
+([GitHub Actions](https://github.com/cagri-yalcin/phantomscan/actions/workflows/tests.yml)).
 
 ## Results against Juice Shop 20.5.0
 
@@ -178,6 +206,21 @@ evidence/          sealed, anonymised evidence
 Code and documentation were developed with assistance from Claude (Anthropic); every result was run and verified
 in the local lab. Third-party libraries: `requests`, `jinja2`, `pytest` (see `pyproject.toml`). No existing scanner
 code was reused.
+
+## Türkçe özet
+
+**PhantomScan**, yerel OWASP Juice Shop lab ortamının HTTP yanıtlarını inceleyip güvenlik yapılandırma
+bulgularını **kanıtıyla** raporlayan bir Python aracıdır.
+
+- **Kapsam kilidi:** Yalnızca `127.0.0.1` / `localhost` kabul edilir. `127.1`, `0x7f.0.0.1`,
+  `127.0.0.1@evil.example` gibi hileler reddedilir; her yönlendirme yeniden kontrol edilir, kapsam dışına asla gidilmez.
+- **Kanıtlı bulgular:** Her bulguda kontrol kimliği, zaman damgası, maskelenmiş kanıt, güven düzeyi, risk gerekçesi ve çözüm önerisi var.
+- **Yanlış pozitif kontrolü:** Geçti / kaldı / değerlendirilemedi / uygulanamaz ayrımı; düz HTTP'de HSTS yargılanmaz.
+- **Mühürlü kanıt:** `evidence/` klasörü SHA-256 ile mühürlüdür; tek bir değişiklik bile `--verify` ile yakalanır.
+- **Sonuç (Juice Shop 20.5.0):** 5 istekte 5 farklı sorun (6 kayıt): stack trace sızıntısı, eksik CSP, CORS wildcard, kısıtlanmamış Permissions-Policy, eksik Referrer-Policy. Tümü `curl` ile bağımsız olarak doğrulandı.
+- **Test:** 134 çevrimdışı birim testi, her push'ta GitHub Actions'ta çalışır.
+
+📄 Ayrıntılar: [`docs/technical_report.pdf`](docs/technical_report.pdf)
 
 ## Author
 
