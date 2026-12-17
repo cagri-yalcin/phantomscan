@@ -19,7 +19,7 @@ def fake_client(*responses, default=None):
 
 
 def test_version_is_set():
-    assert phantomscan.__version__ == "0.2.0"
+    assert phantomscan.__version__ == "0.3.0"
 
 
 def test_cli_runs_full_scan_and_writes_reports(capsys, tmp_path):

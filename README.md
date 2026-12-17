@@ -29,10 +29,11 @@
 |---|---|
 | 🔒 **Scope-locked by design** | Exact allow-list (`127.0.0.1`, `localhost`, same port). Tricks like `127.1`, `0x7f.0.0.1`, `127.0.0.1@evil.example` and backslash confusion are refused. Every redirect hop is re-checked and never followed out of scope. |
 | 🧾 **Evidence, not opinions** | Every finding carries a check ID, UTC timestamp, redacted evidence, confidence level, risk rationale and a fix. |
-| 🎯 **False-positive aware** | Three-state results (pass / fail / inconclusive) plus *not applicable*. HSTS is not judged on plain HTTP; page-only headers are not demanded from JSON APIs. |
-| 🕵️ **Secrets never stored** | JWTs, e-mails, credentials and cookie values are masked before anything is written. |
+| 🎯 **False-positive aware** | Four explicit states: pass / fail / inconclusive / not applicable. A check only reports *not applicable* when it decided so itself; a check that produced nothing is *inconclusive*. HSTS is not judged on plain HTTP; page-only headers are not demanded from JSON APIs. |
+| 🕵️ **Secrets never stored** | JWTs, e-mails, credentials, cookie values, URL user-info and secret query parameters are masked in evidence, URLs, errors, console, JSON, HTML and SARIF – proven by a synthetic-secret regression test. |
 | 🔏 **Sealed evidence** | `SHA256SUMS` manifest in standard `sha256sum` format – reviewers can verify without trusting this tool. |
-| 🧪 **149 offline tests** | Synthetic HTTP layer, zero real network traffic during testing. |
+| 🖥️ **Small control panel** | `--dashboard` opens a local, token-protected panel: scan, verify, diff and browse reports with fixed, scope-locked actions. |
+| 🧪 **232 offline tests · 95% coverage** | Synthetic HTTP layer plus real loopback sockets; no traffic leaves the machine during testing. |
 | 🔁 **Find → fix → verify** | `--diff` compares two scans (fixed / still failing / regression); [`lab/hardened`](lab/hardened) fixes every finding at the edge and proves it. |
 | 📤 **SARIF export** | `--sarif` writes SARIF 2.1.0 for GitHub code scanning and other security tools. |
 | 🐢 **Gentle by default** | GET/HEAD only, 50-request budget, 5 s timeout, 100 ms delay. A full scan uses **5 requests**. |
@@ -55,7 +56,7 @@ git clone https://github.com/cagri-yalcin/phantomscan
 cd phantomscan
 pip install -e .[dev]
 
-pytest -q                                                  # 149 passed
+pytest -q                                                  # 232 passed
 python -m phantomscan --verify evidence                    # INTACT: 10 file(s) verified
 python -m phantomscan --target https://demo.owasp-juice.shop   # REFUSED, exit code 2
 python -m phantomscan --target http://127.0.0.1@evil.example   # REFUSED, exit code 2
@@ -126,8 +127,40 @@ a fresh GitHub runner starts both apps on its loopback interface, scans them, ru
 sealed reports as a downloadable artifact.
 
 Results are matched on check ID and path, so the original app on `:3000` and the hardened one on `:8080` can be
-compared directly. The comparison only reads the two JSON files and sends no traffic. Step-by-step instructions:
+compared directly. The comparison only reads the two JSON files and sends no traffic. (Since v0.3.0 the
+CORS rows read `fail -> not_applicable`, because the check now states explicitly that no CORS header was sent.) Step-by-step instructions:
 [`lab/hardened/README.md`](lab/hardened/README.md).
+
+## Review hardening (v0.3.0)
+
+After the first submission a mentor reviewed the code and proposed six improvements (priority: 1-3) plus a
+small control panel. All of them are implemented and covered by tests:
+
+| # | Feedback | What changed | Proven by |
+|---|---|---|---|
+| 01 | Scope hardening | Challenge mode accepts **only** `http://127.0.0.1:3000` / `localhost:3000`; other loopback ports need an explicit `--lab`. System proxy variables (`HTTP_PROXY`…) are ignored, `localhost` must resolve to loopback only, and every response is checked **at socket level**: if the TCP peer is not a loopback address the result is discarded and the scan stops (fail-closed). | `tests/test_scope_hardening.py` – real `ThreadingHTTPServer`, proxy env set to a trap, non-loopback peer simulated |
+| 02 | Manifest security | `SHA256SUMS` stays in standard `sha256sum` format, but absolute paths, `..`, backslashes, control characters, symlinks (in the folder or as the manifest), malformed and duplicate lines are rejected and reported separately (`MALFORMED` / `REJECTED` / `DUPLICATE`). | `tests/test_integrity.py` |
+| 03 | Four-state results | `NOT_APPLICABLE` is a real status that a check emits itself, with a reason. A check that produced no result is now **inconclusive – "did not run or produced no result"**, never silently N/A. | `tests/test_report.py`, `tests/test_reporting_v03.py` |
+| 04 | Memory & request limits | Bodies are streamed and cut at 64 KB **while downloading**; `--budget` (1-200) and `--timeout` (0.5-30 s) are validated; timeouts, refused peers, truncated bodies and budget stops are listed in `scan.interruptions` and on the console. | `tests/test_scope_hardening.py`, `tests/test_reporting_v03.py` |
+| 05 | Sensitive data | URL user-info and secret query values are masked in finding URLs, errors, interruptions and console output, and the whole report is scrubbed again before JSON/HTML/SARIF/diff are written. | synthetic-secret regression test across console, JSON, HTML and SARIF |
+| 06 | Consistent reporting | `schema_version` (1.1), the full `check_set`, `scan.target_version` (read from the app) and `fail_records` vs `fail_issues` – Juice Shop 20.5.0 gives **6 failed records = 5 distinct issues** (CORS wildcard is seen on two URLs). CI runs the tests with coverage (95%). | `tests/test_report.py`, CI log |
+
+## Control panel
+
+```bash
+python -m phantomscan --dashboard          # prints http://127.0.0.1:8765/?t=<one-time token>
+```
+
+<p align="center">
+  <img src="docs/assets/dashboard.png" alt="PhantomScan local control panel: latest run, actions, diff output and run history" width="85%">
+</p>
+
+A deliberately small UI on top of the CLI – it adds no new capability. The buttons call the same CLI with
+**fixed** arguments (`:3000`, or `:8080 --lab`); no target, path or flag can be typed in. Because the panel is a
+web app itself, it gets the same care: it listens on `127.0.0.1` only, needs the random token printed in the
+terminal (exchanged for an `HttpOnly; SameSite=Strict` cookie), checks the `Host` header (DNS rebinding) and the
+`Origin` of every POST (CSRF), refuses path traversal in run names, escapes all output and sends a strict CSP with
+no JavaScript at all. It passes PhantomScan's own header checks (`tests/test_dashboard.py`).
 
 ## How it works
 
@@ -137,7 +170,7 @@ flowchart LR
     B --> C[SafeClient<br/>budget · timeout · manual redirects]
     C --> D[Passive checks<br/>9 header checks]
     C --> E[Read-only probes<br/>CORS · error page]
-    D --> F[FindingSet<br/>redact · dedupe · 3 states]
+    D --> F[FindingSet<br/>redact · dedupe · 4 states]
     E --> F
     F --> G[JSON report]
     F --> H[HTML report]
@@ -165,7 +198,7 @@ pytest
 Reports are written to `out/report.json` and `out/report.html`.
 
 ```text
-phantomscan 0.1.0 - scope: http://127.0.0.1:3000 - budget: 50
+phantomscan 0.3.0 - scope: http://127.0.0.1:3000 - budget: 50
 
 [FAIL] medium PS-HDR-001   Content-Security-Policy  <http://127.0.0.1:3000/>
                 Content-Security-Policy: (absent)
@@ -176,8 +209,9 @@ phantomscan 0.1.0 - scope: http://127.0.0.1:3000 - budget: 50
 [PASS]        PS-HDR-002   Clickjacking protection  <http://127.0.0.1:3000/>
                 X-Frame-Options: SAMEORIGIN
 ...
-Summary: 6 fail, 6 pass, 2 inconclusive, 2 not applicable, 0 duplicates dropped
+Summary: 6 fail records (5 distinct issues), 6 pass, 2 inconclusive, 7 not applicable, 0 not run, 0 duplicates dropped
 [budget] 5/50 requests used
+[target] version: 20.5.0
 ```
 
 ```text
@@ -185,7 +219,7 @@ $ python -m phantomscan --target https://demo.owasp-juice.shop
 [scope] REFUSED: 'https://demo.owasp-juice.shop': host 'demo.owasp-juice.shop' not in allow-list
 ```
 
-**Options:** `--budget N`, `--timeout S`, `--out DIR`, `--no-report`, `--sarif`, `--diff BEFORE AFTER`, `--seal DIR`, `--verify DIR`
+**Options:** `--lab` (allow another loopback port, e.g. `:8080`), `--budget N` (1-200), `--timeout S` (0.5-30), `--out DIR`, `--no-report`, `--sarif`, `--diff BEFORE AFTER`, `--seal DIR`, `--verify DIR`, `--dashboard [--port P] [--runs DIR]`
 **Exit codes:** `0` done · `1` integrity check failed / unreadable report · `2` refused by scope control · `3` target unreachable · `4` `--diff` found a regression
 
 ## Checks
@@ -239,7 +273,7 @@ python -m phantomscan --verify evidence    # INTACT: 10 file(s) verified
 
 ```
 src/phantomscan/   source code (scope, client, checks, findings, report, integrity)
-tests/             149 unit tests on synthetic HTTP responses
+tests/             232 tests (synthetic HTTP + real loopback sockets), 95% coverage
 lab/hardened/      Caddy proxy that fixes the findings (before/after demo)
 docs/              technical report (PDF)
 evidence/          sealed, anonymised evidence
@@ -265,7 +299,9 @@ bulgularını **kanıtıyla** raporlayan bir Python aracıdır.
 - **Mühürlü kanıt:** `evidence/` klasörü SHA-256 ile mühürlüdür; tek bir değişiklik bile `--verify` ile yakalanır.
 - **Sonuç (Juice Shop 20.5.0):** 5 istekte 5 farklı sorun (6 kayıt): stack trace sızıntısı, eksik CSP, CORS wildcard, kısıtlanmamış Permissions-Policy, eksik Referrer-Policy. Tümü `curl` ile bağımsız olarak doğrulandı.
 - **Bul → düzelt → doğrula (v0.2.0):** `lab/hardened/` aynı Juice Shop'u bulguları düzelten bir Caddy proxy'nin arkasında çalıştırır; `--diff` iki taramayı karşılaştırıp neyin düzeldiğini gösterir. GitHub'daki otomatik lab çalışmasında gerçek sonuç: **6 bulgu → 0 bulgu, 0 regresyon**. Bulgular `--sarif` ile GitHub güvenlik sekmesine aktarılabilir.
-- **Test:** 149 çevrimdışı birim testi, her push'ta GitHub Actions'ta çalışır.
+- **Mentor geri bildirimi (v0.3.0):** 6 önerinin hepsi uygulandı – sıkılaştırılmış kapsam (challenge modu yalnızca `:3000`, sistem proxy'si yok sayılır, bağlantının gerçekten loopback'ten cevaplandığı soket düzeyinde doğrulanır), güvenli manifest (yol/symlink/bozuk/tekrarlı satır reddi), açık 4 durumlu sonuç modeli, indirme sırasında boyut sınırı ve kesintilerin raporlanması, URL/hata/konsol dahil her çıktıda maskeleme, şema sürümü + kontrol seti + hedef sürüm + "6 kayıt / 5 farklı sorun" ayrımı.
+- **Kontrol paneli:** `python -m phantomscan --dashboard` – yalnızca 127.0.0.1'de çalışan, token korumalı küçük bir arayüz; tara, doğrula, karşılaştır, raporları aç.
+- **Test:** 232 çevrimdışı test, %95 kod kapsamı; her push'ta GitHub Actions'ta çalışır.
 
 📄 Ayrıntılar: [`docs/technical_report.pdf`](docs/technical_report.pdf)
 

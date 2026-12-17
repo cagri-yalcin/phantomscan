@@ -26,7 +26,7 @@ docker compose -f lab/hardened/docker-compose.yml up -d
 
 # 2. Scan before and after
 python -m phantomscan --target http://127.0.0.1:3000 --out evidence-remediation/before --sarif
-python -m phantomscan --target http://127.0.0.1:8080 --out evidence-remediation/after  --sarif
+python -m phantomscan --target http://127.0.0.1:8080 --lab --out evidence-remediation/after --sarif
 
 # 3. Compare (reads the two JSON files, sends no traffic)
 python -m phantomscan --diff evidence-remediation/before/report.json evidence-remediation/after/report.json --out evidence-remediation

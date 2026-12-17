@@ -15,7 +15,7 @@ class CheckInfo:
     id: str
     title: str
     references: list[str] = field(default_factory=list)
-    # Shown in the report when the check produced no finding at all.
+    # Default reason used when the check explicitly decides it does not apply.
     not_applicable: str = "No applicable response was observed."
 
     def finding(
@@ -40,6 +40,14 @@ class CheckInfo:
             severity=severity,
             confidence=confidence,
             references=list(self.references),
+        )
+
+    def not_applicable_finding(self, url: str, reason: str | None = None) -> Finding:
+        return self.finding(
+            Status.NOT_APPLICABLE,
+            url,
+            evidence=reason or self.not_applicable,
+            rationale="The check ran, but it does not apply to this response, so nothing is judged.",
         )
 
     def inconclusive(self, url: str, reason: str) -> Finding:

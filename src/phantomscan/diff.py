@@ -15,6 +15,8 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from phantomscan.redact import scrub
+
 # Order in which categories are printed and stored.
 CATEGORIES = ("fixed", "still_failing", "new_failure", "resolved", "unchanged", "changed", "new")
 
@@ -39,10 +41,13 @@ def load_report(path: Path) -> dict:
 
 
 def _index(report: dict) -> dict[tuple[str, str], dict]:
-    """Map (check_id, path) -> finding dict for pass / fail / inconclusive results."""
+    """Map (check_id, path) -> finding dict for all four result states."""
     out: dict[tuple[str, str], dict] = {}
-    for status in ("fail", "inconclusive", "pass"):
+    for status in ("fail", "inconclusive", "pass", "not_applicable"):
         for item in report["results"].get(status, []):
+            if "url" not in item:
+                continue  # schema 1.0 listed NA as {check_id,title,reason} without a URL
+            item = {**item, "status": item.get("status", status)}
             path = urlsplit(item["url"]).path or "/"
             key = (item["check_id"], path)
             # A key can only appear once per status list after de-duplication;
@@ -60,7 +65,7 @@ def _category(before: dict | None, after: dict | None) -> str:
         return "still_failing"
     if a == "fail":
         return "new_failure"
-    if b == "fail" and a is None:
+    if b == "fail" and a in (None, "not_applicable"):
         return "resolved"
     if b is None:
         return "new"
@@ -89,7 +94,7 @@ def diff_reports(before: dict, after: dict) -> dict:
         })
     rows.sort(key=lambda r: (CATEGORIES.index(r["category"]), r["check_id"], r["path"]))
     counts = {c: sum(1 for r in rows if r["category"] == c) for c in CATEGORIES}
-    return {
+    return scrub({
         "tool": {"name": "phantomscan-diff"},
         "before": {"target": before["scan"].get("target"), "started": before["scan"].get("started"),
                    "fail": before["summary"].get("fail")},
@@ -98,7 +103,7 @@ def diff_reports(before: dict, after: dict) -> dict:
         "counts": counts,
         "regression": counts["new_failure"] > 0,
         "rows": rows,
-    }
+    })
 
 
 def format_diff(result: dict) -> str:

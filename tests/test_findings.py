@@ -83,5 +83,6 @@ def test_summary_separates_statuses():
         make(check_id="C", status=Status.INCONCLUSIVE),
         make(check_id="D", status=Status.FAIL),
     ])
-    assert fs.summary() == {"pass": 1, "fail": 2, "inconclusive": 1, "duplicates_dropped": 0}
+    assert fs.summary() == {"pass": 1, "fail": 2, "inconclusive": 1, "not_applicable": 0,
+                            "duplicates_dropped": 0}
     assert [f.check_id for f in fs.by_status(Status.FAIL)] == ["B", "D"]

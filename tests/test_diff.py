@@ -59,10 +59,10 @@ class RouteSession:
 
 
 def scan(tmp_path, name, port, headers, error_body):
-    client = SafeClient(Scope.from_target(f"http://127.0.0.1:{port}"),
+    client = SafeClient(Scope.from_target(f"http://127.0.0.1:{port}", lab=True),
                         session=RouteSession(headers, error_body), delay=0)
     out = tmp_path / name
-    assert main(["--target", f"http://127.0.0.1:{port}", "--out", str(out), "--sarif"], client=client) == EXIT_OK
+    assert main(["--target", f"http://127.0.0.1:{port}", "--lab", "--out", str(out), "--sarif"], client=client) == EXIT_OK
     return out / "report.json"
 
 

@@ -13,6 +13,10 @@ HTML = {"Content-Type": "text/html; charset=UTF-8"}
 JSON = {"Content-Type": "application/json"}
 
 
+def statuses(findings):
+    return [f.status for f in findings]
+
+
 def resp(headers=None, url=URL, body=""):
     return FetchResult(url=url, final_url=url, status=200,
                        headers=CaseInsensitiveDict(headers or {}), body=body)
@@ -52,8 +56,8 @@ def test_csp_report_only_noted():
     assert f.status is Status.FAIL and "Report-Only" in f.evidence
 
 
-def test_csp_skipped_on_json():  # false-positive control
-    assert h.check_csp(resp(JSON)) == []
+def test_csp_not_applicable_on_json():  # false-positive control
+    assert statuses(h.check_csp(resp(JSON))) == [Status.NOT_APPLICABLE]
 
 
 # --- framing -----------------------------------------------------------------
@@ -78,8 +82,8 @@ def test_xfo_allow_from_fails_low():
     assert f.status is Status.FAIL and f.severity is Severity.LOW
 
 
-def test_framing_skipped_on_json():
-    assert h.check_framing(resp(JSON)) == []
+def test_framing_not_applicable_on_json():
+    assert statuses(h.check_framing(resp(JSON))) == [Status.NOT_APPLICABLE]
 
 
 # --- nosniff -----------------------------------------------------------------
@@ -151,8 +155,9 @@ def test_cors_specific_origin_passes():
     assert f.status is Status.PASS
 
 
-def test_no_cors_header_not_reported():
-    assert h.check_cors_wildcard(resp()) == []
+def test_no_cors_header_is_explicitly_not_applicable():
+    [f] = h.check_cors_wildcard(resp())
+    assert f.status is Status.NOT_APPLICABLE and "Access-Control-Allow-Origin" in f.evidence
 
 
 # --- version disclosure ----------------------------------------------------------
@@ -197,8 +202,9 @@ def test_multiple_cookies_with_expires_comma():
     assert [f.status for f in results] == [Status.PASS, Status.FAIL]
 
 
-def test_no_cookies_not_reported():
-    assert h.check_cookies(resp()) == []
+def test_no_cookies_is_explicitly_not_applicable():
+    [f] = h.check_cookies(resp())
+    assert f.status is Status.NOT_APPLICABLE and f.severity.value == "info"
 
 
 # --- robustness ------------------------------------------------------------------

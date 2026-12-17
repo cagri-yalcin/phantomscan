@@ -38,7 +38,7 @@ jobs:
       - name: Scan original
         run: python -m phantomscan --target http://127.0.0.1:3000 --out lab-out/before --sarif
       - name: Scan hardened
-        run: python -m phantomscan --target http://127.0.0.1:8080 --out lab-out/after --sarif
+        run: python -m phantomscan --target http://127.0.0.1:8080 --lab --out lab-out/after --sarif
       - name: Compare (fails on regression)
         run: python -m phantomscan --diff lab-out/before/report.json lab-out/after/report.json --out lab-out | tee lab-out/diff.txt
         shell: bash -o pipefail {0}

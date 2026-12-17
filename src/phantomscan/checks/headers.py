@@ -54,7 +54,7 @@ HSTS_MIN_AGE = 15_552_000  # 180 days
 
 def check_csp(r: FetchResult) -> list:
     if not is_html(r):
-        return []
+        return [CSP.not_applicable_finding(r.final_url)]
     value = r.headers.get("Content-Security-Policy")
     if not value:
         report_only = r.headers.get("Content-Security-Policy-Report-Only")
@@ -93,7 +93,7 @@ def check_csp(r: FetchResult) -> list:
 
 def check_framing(r: FetchResult) -> list:
     if not is_html(r):
-        return []
+        return [FRAMING.not_applicable_finding(r.final_url)]
     csp = parse_csp(r.headers.get("Content-Security-Policy", ""))
     xfo = r.headers.get("X-Frame-Options", "").strip().upper()
     if "frame-ancestors" in csp:
@@ -149,7 +149,7 @@ def check_hsts(r: FetchResult) -> list:
 
 def check_referrer(r: FetchResult) -> list:
     if not is_html(r):
-        return []
+        return [REFERRER.not_applicable_finding(r.final_url)]
     value = r.headers.get("Referrer-Policy", "").strip().lower()
     if not value:
         return [REFERRER.finding(
@@ -175,7 +175,7 @@ SENSITIVE_FEATURES = ("camera", "microphone", "geolocation")
 
 def check_permissions(r: FetchResult) -> list:
     if not is_html(r):
-        return []
+        return [PERMISSIONS.not_applicable_finding(r.final_url)]
     value = r.headers.get("Permissions-Policy")
     if value:
         declared = {part.split("=", 1)[0].strip().lower() for part in value.split(",")}
@@ -207,7 +207,7 @@ def check_permissions(r: FetchResult) -> list:
 def check_cors_wildcard(r: FetchResult) -> list:
     acao = r.headers.get("Access-Control-Allow-Origin")
     if acao is None:
-        return []  # no CORS policy on this response - nothing to judge
+        return [CORS_WILDCARD.not_applicable_finding(r.final_url)]  # no CORS policy here
     if acao.strip() != "*":
         return [CORS_WILDCARD.finding(Status.PASS, r.final_url,
                                       evidence=f"Access-Control-Allow-Origin: {acao}",
@@ -240,7 +240,7 @@ def check_version_disclosure(r: FetchResult) -> list:
 def check_cookies(r: FetchResult) -> list:
     raw = r.headers.get("Set-Cookie")
     if not raw:
-        return []  # nothing set on this response; cookie checks do not apply
+        return [COOKIES.not_applicable_finding(r.final_url)]  # no cookie set on this response
     findings = []
     for cookie in split_set_cookie(raw):
         name = cookie.split("=", 1)[0].strip()

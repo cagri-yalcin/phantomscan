@@ -24,13 +24,48 @@ def f(check, status, url="http://127.0.0.1:3000/", sev=Severity.LOW, ev="e"):
 
 
 def test_statuses_kept_separate_and_na_listed():
-    report = build_report(fset(f(A, Status.FAIL), f(B, Status.PASS)), [A, B, C], META)
+    na = C.not_applicable_finding("http://127.0.0.1:3000/")
+    report = build_report(fset(f(A, Status.FAIL), f(B, Status.PASS), na), [A, B, C], META)
     res = report["results"]
     assert [x["check_id"] for x in res["fail"]] == ["PS-A"]
     assert [x["check_id"] for x in res["pass"]] == ["PS-B"]
     assert res["inconclusive"] == []
-    assert res["not_applicable"] == [{"check_id": "PS-C", "title": "Check C", "reason": "no cookies seen"}]
+    [entry] = res["not_applicable"]
+    assert (entry["check_id"], entry["status"], entry["reason"]) == ("PS-C", "not_applicable", "no cookies seen")
     assert report["summary"]["checks_total"] == 3
+    assert report["summary"]["not_applicable"] == 1 and report["summary"]["not_run"] == 0
+
+
+def test_check_without_result_is_inconclusive_not_na():
+    # Feedback 03: "no result" must never be silently reported as "not applicable".
+    report = build_report(fset(f(A, Status.FAIL)), [A, B], META)
+    res = report["results"]
+    assert res["not_applicable"] == []
+    [gap] = res["inconclusive"]
+    assert gap["check_id"] == "PS-B" and "did not run" in gap["evidence"]
+    assert report["summary"]["not_run"] == 1
+
+
+def test_four_states_are_counted_separately():
+    na = C.not_applicable_finding("http://127.0.0.1:3000/x")
+    report = build_report(fset(f(A, Status.FAIL), f(B, Status.INCONCLUSIVE), na,
+                               f(A, Status.PASS, url="http://127.0.0.1:3000/y")), [A, B, C], META)
+    s = report["summary"]
+    assert (s["fail"], s["pass"], s["inconclusive"], s["not_applicable"]) == (1, 1, 1, 1)
+
+
+def test_records_and_distinct_issues_are_separated():
+    report = build_report(fset(f(A, Status.FAIL, url="http://127.0.0.1:3000/1"),
+                               f(A, Status.FAIL, url="http://127.0.0.1:3000/2"),
+                               f(B, Status.FAIL)), [A, B], META)
+    assert report["summary"]["fail_records"] == 3
+    assert report["summary"]["fail_issues"] == 2
+
+
+def test_schema_version_and_check_set_recorded():
+    report = build_report(fset(f(A, Status.PASS)), [A, B], META)
+    assert report["schema_version"] == "1.1"
+    assert [c["check_id"] for c in report["check_set"]] == ["PS-A", "PS-B"]
 
 
 def test_fails_sorted_by_severity():

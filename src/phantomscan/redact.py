@@ -21,9 +21,12 @@ _PATTERNS = [
     (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]+"), r"\1 " + MASK),
     # e-mail addresses
     (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[REDACTED-EMAIL]"),
-    # key=value pairs that look like secrets (password=, token=, sid=, ...)
+    # credentials embedded in a URL: scheme://user:pass@host -> scheme://[REDACTED]@host
+    (re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/@\s]+@"), r"\1" + MASK + "@"),
+    # key=value pairs that look like secrets (password=, token=, access_token=, sid=, ...)
+    # also used for URL query strings, so ?access_token=... is masked too.
     (
-        re.compile(r"(?i)\b(pass(word)?|pwd|token|secret|api[_-]?key|session|sid|auth)=([^;&\s]+)"),
+        re.compile(r"(?i)\b([\w-]*(?:pass(?:word)?|pwd|token|secret|api[_-]?key|session|sid|auth))=([^;&\s\"'<>]+)"),
         r"\1=" + MASK,
     ),
 ]
@@ -39,6 +42,40 @@ def redact(text: str, limit: int = MAX_EVIDENCE_CHARS) -> str:
     if len(text) > limit:
         text = text[: limit - 3] + "..."
     return text
+
+
+def mask(text: str) -> str:
+    """Mask secret patterns but keep length and layout (for URLs, errors, prose)."""
+    if not text:
+        return text or ""
+    for pattern, replacement in _PATTERNS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def redact_url(url: str) -> str:
+    """Remove user-info and secret query/fragment values from a URL.
+
+    'http://admin:pw@127.0.0.1:3000/x?token=abc&q=1' ->
+    'http://[REDACTED]@127.0.0.1:3000/x?token=[REDACTED]&q=1'
+    """
+    return mask(url)
+
+
+def scrub(value):
+    """Recursively mask every string inside a report-like structure.
+
+    This is the last line of defence (feedback item 05): even if a field was
+    built without going through redact(), nothing secret-looking leaves the
+    tool in JSON, HTML, SARIF, diff or console output.
+    """
+    if isinstance(value, str):
+        return mask(value)
+    if isinstance(value, dict):
+        return {k: scrub(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [scrub(v) for v in value]
+    return value
 
 
 def redact_cookie(set_cookie: str) -> str:

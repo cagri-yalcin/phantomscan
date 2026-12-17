@@ -2,10 +2,14 @@
 # Author: cagri-yalcin
 #
 # One Finding = the result of one check against one URL.
-# Status is three-valued on purpose (R5):
-#   PASS          - the check ran and the control is in place
-#   FAIL          - the check ran and the control is missing / weak
-#   INCONCLUSIVE  - the check could not be evaluated (timeout, error, no data)
+# Status is four-valued on purpose (R5):
+#   PASS            - the check ran and the control is in place
+#   FAIL            - the check ran and the control is missing / weak
+#   INCONCLUSIVE    - the check could not be evaluated (timeout, error, no data)
+#   NOT_APPLICABLE  - the check ran and decided it does not apply to this
+#                     response (e.g. an HTML-only header on a JSON response).
+# NOT_APPLICABLE is only ever produced explicitly by a check. A check that did
+# not run, crashed or returned nothing is INCONCLUSIVE, never "not applicable".
 # Severity says how much a FAIL matters; confidence says how sure we are.
 
 from __future__ import annotations
@@ -15,13 +19,14 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 
-from phantomscan.redact import redact
+from phantomscan.redact import mask, redact, redact_url
 
 
 class Status(str, Enum):
     PASS = "pass"
     FAIL = "fail"
     INCONCLUSIVE = "inconclusive"
+    NOT_APPLICABLE = "not_applicable"
 
 
 class Severity(str, Enum):
@@ -62,6 +67,9 @@ class Finding:
         self.severity = Severity(self.severity)
         self.confidence = Confidence(self.confidence)
         self.evidence = redact(self.evidence)  # sensitive data never stored
+        self.url = redact_url(self.url)  # no credentials / tokens in URLs either
+        self.rationale = mask(self.rationale)
+        self.remediation = mask(self.remediation)
         if self.status is not Status.FAIL:
             self.severity = Severity.INFO  # only failures carry risk
 
@@ -86,6 +94,8 @@ class FindingSet:
     def __init__(self) -> None:
         self._items: dict[str, Finding] = {}
         self.duplicates_dropped = 0
+        # Facts observed during the scan that are not findings (e.g. target version).
+        self.observed: dict[str, str] = {}
 
     def add(self, finding: Finding) -> bool:
         key = finding.fingerprint
