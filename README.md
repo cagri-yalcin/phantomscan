@@ -309,7 +309,7 @@ bulgularını **kanıtıyla** raporlayan bir Python aracıdır.
 
 **Çağrı Yalçın** — cybersecurity (purple team) · web application security · Python & C#
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-%C3%87a%C4%9Fr%C4%B1%20Yal%C3%A7%C4%B1n-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ibrahim-%C3%A7a%C4%9Fr%C4%B1-yal%C3%A7%C4%B1n-5571b5420/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-%C3%87a%C4%9Fr%C4%B1%20Yal%C3%A7%C4%B1n-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/cagri-yalcin/)
 [![Freelancer](https://img.shields.io/badge/Freelancer-cagriyalcin05-29B2FE?logo=freelancer&logoColor=white)](https://www.freelancer.com/u/cagriyalcin05)
 [![GitHub](https://img.shields.io/badge/GitHub-cagri--yalcin-181717?logo=github&logoColor=white)](https://github.com/cagri-yalcin)
 
