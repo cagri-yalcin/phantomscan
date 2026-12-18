@@ -21,7 +21,7 @@ Implements the six suggestions from the mentor review (priority 1-3 first) and a
 - **Control panel:** `--dashboard` – loopback-only, token + SameSite cookie, Host/Origin checks, fixed actions,
   no JavaScript, strict CSP.
 - `--diff` reads both 1.0 and 1.1 reports; `fail -> not_applicable` counts as resolved.
-- 232 tests (was 149).
+- 233 tests (was 149). Refused panel POSTs drain their body first (fixes WinError 10053 on Windows).
 
 ## 0.2.0 – find → fix → verify
 

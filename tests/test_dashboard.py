@@ -110,6 +110,18 @@ def test_path_traversal_refused(panel_server, tmp_path):
     assert post(port, auth, "/diff", {"before": "..", "after": "/etc"})[0].status == 400
 
 
+def test_refused_post_body_is_drained(panel_server):
+    # Regression (Windows WinError 10053): a refused POST must still be answered
+    # cleanly, even when it carries a body the server never uses.
+    port, token, _ = panel_server
+    auth = login(port, token)
+    for _ in range(5):
+        resp, body = post(port, auth, "/scan", {"mode": "challenge", "pad": "x" * 1500},
+                          origin="http://evil.example")
+        assert resp.status == 403 and "cross-origin" in body
+        assert resp.getheader("Connection") == "close"
+
+
 def test_oversized_form_refused(panel_server):
     port, token, _ = panel_server
     resp, _ = post(port, login(port, token), "/scan", {"mode": "x" * 5000})

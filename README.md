@@ -33,7 +33,7 @@
 | 🕵️ **Secrets never stored** | JWTs, e-mails, credentials, cookie values, URL user-info and secret query parameters are masked in evidence, URLs, errors, console, JSON, HTML and SARIF – proven by a synthetic-secret regression test. |
 | 🔏 **Sealed evidence** | `SHA256SUMS` manifest in standard `sha256sum` format – reviewers can verify without trusting this tool. |
 | 🖥️ **Small control panel** | `--dashboard` opens a local, token-protected panel: scan, verify, diff and browse reports with fixed, scope-locked actions. |
-| 🧪 **232 offline tests · 95% coverage** | Synthetic HTTP layer plus real loopback sockets; no traffic leaves the machine during testing. |
+| 🧪 **233 offline tests · 95% coverage** | Synthetic HTTP layer plus real loopback sockets; no traffic leaves the machine during testing. |
 | 🔁 **Find → fix → verify** | `--diff` compares two scans (fixed / still failing / regression); [`lab/hardened`](lab/hardened) fixes every finding at the edge and proves it. |
 | 📤 **SARIF export** | `--sarif` writes SARIF 2.1.0 for GitHub code scanning and other security tools. |
 | 🐢 **Gentle by default** | GET/HEAD only, 50-request budget, 5 s timeout, 100 ms delay. A full scan uses **5 requests**. |
@@ -56,7 +56,7 @@ git clone https://github.com/cagri-yalcin/phantomscan
 cd phantomscan
 pip install -e .[dev]
 
-pytest -q                                                  # 232 passed
+pytest -q                                                  # 233 passed
 python -m phantomscan --verify evidence                    # INTACT: 10 file(s) verified
 python -m phantomscan --target https://demo.owasp-juice.shop   # REFUSED, exit code 2
 python -m phantomscan --target http://127.0.0.1@evil.example   # REFUSED, exit code 2
@@ -273,7 +273,7 @@ python -m phantomscan --verify evidence    # INTACT: 10 file(s) verified
 
 ```
 src/phantomscan/   source code (scope, client, checks, findings, report, integrity)
-tests/             232 tests (synthetic HTTP + real loopback sockets), 95% coverage
+tests/             233 tests (synthetic HTTP + real loopback sockets), 95% coverage
 lab/hardened/      Caddy proxy that fixes the findings (before/after demo)
 docs/              technical report (PDF)
 evidence/          sealed, anonymised evidence
@@ -301,7 +301,7 @@ bulgularını **kanıtıyla** raporlayan bir Python aracıdır.
 - **Bul → düzelt → doğrula (v0.2.0):** `lab/hardened/` aynı Juice Shop'u bulguları düzelten bir Caddy proxy'nin arkasında çalıştırır; `--diff` iki taramayı karşılaştırıp neyin düzeldiğini gösterir. GitHub'daki otomatik lab çalışmasında gerçek sonuç: **6 bulgu → 0 bulgu, 0 regresyon**. Bulgular `--sarif` ile GitHub güvenlik sekmesine aktarılabilir.
 - **Mentor geri bildirimi (v0.3.0):** 6 önerinin hepsi uygulandı – sıkılaştırılmış kapsam (challenge modu yalnızca `:3000`, sistem proxy'si yok sayılır, bağlantının gerçekten loopback'ten cevaplandığı soket düzeyinde doğrulanır), güvenli manifest (yol/symlink/bozuk/tekrarlı satır reddi), açık 4 durumlu sonuç modeli, indirme sırasında boyut sınırı ve kesintilerin raporlanması, URL/hata/konsol dahil her çıktıda maskeleme, şema sürümü + kontrol seti + hedef sürüm + "6 kayıt / 5 farklı sorun" ayrımı.
 - **Kontrol paneli:** `python -m phantomscan --dashboard` – yalnızca 127.0.0.1'de çalışan, token korumalı küçük bir arayüz; tara, doğrula, karşılaştır, raporları aç.
-- **Test:** 232 çevrimdışı test, %95 kod kapsamı; her push'ta GitHub Actions'ta çalışır.
+- **Test:** 233 çevrimdışı test, %95 kod kapsamı; her push'ta GitHub Actions'ta çalışır.
 
 📄 Ayrıntılar: [`docs/technical_report.pdf`](docs/technical_report.pdf)
 

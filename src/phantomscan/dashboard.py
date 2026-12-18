@@ -44,6 +44,7 @@ BIND_HOST = "127.0.0.1"
 COOKIE = "phantomscan_panel"
 RUN_NAME = re.compile(r"^[0-9]{8}T[0-9]{6}Z-(challenge|lab)$")
 MAX_FORM_BYTES = 2048
+DRAIN_LIMIT = 64 * 1024  # most we read from a request we refuse
 
 # action -> exact CLI arguments (no user input is ever appended)
 ACTIONS = {
@@ -264,8 +265,28 @@ def make_handler(panel: Panel, token: str, port: int):
             if self.command != "HEAD":
                 self.wfile.write(body)
 
+        def _drain(self) -> None:
+            # Read (and discard) a request body we are refusing. If the server
+            # answers and closes while the client is still sending, Windows
+            # resets the connection (WinError 10053) and the client never sees
+            # the 403. Bounded, so a refused request can't make us read forever.
+            if self.command != "POST" or getattr(self, "_body_read", False):
+                return
+            self._body_read = True
+            try:
+                remaining = min(int(self.headers.get("Content-Length", "0")), DRAIN_LIMIT)
+            except ValueError:
+                remaining = 0
+            while remaining > 0:
+                chunk = self.rfile.read(min(remaining, 8192))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+
         def _deny(self, status=HTTPStatus.FORBIDDEN, text="forbidden"):
-            self._send(status, text.encode(), "text/plain; charset=utf-8")
+            self._drain()
+            self.close_connection = True
+            self._send(status, text.encode(), "text/plain; charset=utf-8", extra={"Connection": "close"})
 
         def _cookie_ok(self) -> bool:
             for part in self.headers.get("Cookie", "").split(";"):
@@ -317,6 +338,7 @@ def make_handler(panel: Panel, token: str, port: int):
                 length = -1
             if not 0 <= length <= MAX_FORM_BYTES:
                 return self._deny(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "form too large")
+            self._body_read = True
             form = {k: v[0] for k, v in parse_qs(self.rfile.read(length).decode("utf-8", "replace")).items()}
             try:
                 if self.path == "/scan":
